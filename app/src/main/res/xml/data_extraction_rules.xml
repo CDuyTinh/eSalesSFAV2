@@ -1,19 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Android 12+ backup and device-to-device transfer.
+
+   Only the appearance choices (theme, language) go along. Nothing else does:
+   the sign-in session (a token for this phone), the queue of GPS points not yet
+   sent, photos taken for a visit and the reference-data cache would all either
+   carry a session onto another phone or replay stale work there. An allowlist,
+   so a file added later stays on the phone unless it is listed here.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <include domain="sharedpref" path="appearance.xml" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="sharedpref" path="appearance.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>
