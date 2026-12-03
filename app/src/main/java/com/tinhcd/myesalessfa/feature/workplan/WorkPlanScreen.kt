@@ -258,7 +258,7 @@ private fun ScopeRow(selected: WorkPlanScope, onScope: (WorkPlanScope) -> Unit) 
                 onClick = { onScope(scope) },
                 shape = SegmentedButtonDefaults.itemShape(index, WorkPlanScope.entries.size),
             ) {
-                Text(scope.label)
+                Text(stringResource(scope.label))
             }
         }
     }

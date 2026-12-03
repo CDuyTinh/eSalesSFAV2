@@ -124,7 +124,7 @@ internal data class WidgetLabels(
             visits = day?.let { strings(R.string.widget_visits, it.visitDone, maxOf(it.visitPlanned, it.visitDone)) },
             visitFraction = (day?.visitPercent ?: 0) / 100f,
             orders = strings(R.string.dashboard_order_count, day?.orderCount ?: 0),
-            revenue = compactMoney(day?.revenue ?: 0),
+            revenue = compactMoney(day?.revenue ?: 0, strings.english),
             month = day?.monthPercent?.let { strings(R.string.day_notif_month, it) },
             empty = if (day == null) strings(R.string.widget_empty) else null,
             refresh = strings(R.string.widget_refresh),

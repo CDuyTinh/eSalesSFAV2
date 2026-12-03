@@ -1,5 +1,6 @@
 package com.tinhcd.myesalessfa.core.ui
 
+import java.util.Locale
 import androidx.compose.foundation.background
 import com.tinhcd.myesalessfa.core.R
 import androidx.compose.ui.res.stringResource
@@ -161,15 +162,21 @@ fun StatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
  * leave "3.578…" — which reads as a different figure rather than a shortened
  * one. Rounded to two significant places instead, with the unit said out loud.
  */
-fun compactMoney(value: Long): String = when {
-    value >= 1_000_000_000 -> trimZero(value / 1_000_000_000.0) + " tỷ"
-    value >= 1_000_000 -> trimZero(value / 1_000_000.0) + " tr"
-    value >= 1_000 -> trimZero(value / 1_000.0) + " ng"
+fun compactMoney(
+    value: Long,
+    // The units are words, so they follow the app's language, which
+    // LanguageSettings makes the default locale: "3,8 tr" or "3.8M".
+    english: Boolean = Locale.getDefault().language == "en",
+): String = when {
+    value >= 1_000_000_000 -> trimZero(value / 1_000_000_000.0, english) + if (english) "B" else " tỷ"
+    value >= 1_000_000 -> trimZero(value / 1_000_000.0, english) + if (english) "M" else " tr"
+    value >= 1_000 -> trimZero(value / 1_000.0, english) + if (english) "K" else " ng"
     else -> value.toString()
 }
 
-private fun trimZero(value: Double): String {
+private fun trimZero(value: Double, english: Boolean = false): String {
     val rounded = Math.round(value * 10) / 10.0
     return if (rounded == Math.floor(rounded)) rounded.toLong().toString()
+    else if (english) rounded.toString()
     else rounded.toString().replace('.', ',')
 }

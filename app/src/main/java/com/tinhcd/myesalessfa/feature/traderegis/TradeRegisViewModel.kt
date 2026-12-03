@@ -225,17 +225,17 @@ class TradeRegisViewModel @Inject constructor(
                 // left, already registered, outside the window — so its own
                 // words are shown rather than a generic line.
                 is DataResult.Failure -> _state.update {
-                    it.copy(working = false, error = result.error.registerMessage())
+                    it.copy(working = false, error = result.error.registerMessage(strings))
                 }
             }
         }
     }
 }
 
-private fun com.tinhcd.myesalessfa.domain.AppError.registerMessage(): String = when (this) {
-    is com.tinhcd.myesalessfa.domain.AppError.Network -> "Không có kết nối mạng"
-    is com.tinhcd.myesalessfa.domain.AppError.Auth -> "Phiên đăng nhập đã hết hạn, đăng nhập lại"
-    is com.tinhcd.myesalessfa.domain.AppError.Server -> message ?: "Không đăng ký được"
-    is com.tinhcd.myesalessfa.domain.AppError.Rule -> message ?: "Không đăng ký được"
-    is com.tinhcd.myesalessfa.domain.AppError.Unknown -> message ?: "Không đăng ký được"
+private fun com.tinhcd.myesalessfa.domain.AppError.registerMessage(strings: AppStrings): String = when (this) {
+    is com.tinhcd.myesalessfa.domain.AppError.Network -> strings(R.string.lg_6)
+    is com.tinhcd.myesalessfa.domain.AppError.Auth -> strings(R.string.err_session_expired)
+    is com.tinhcd.myesalessfa.domain.AppError.Server -> message ?: strings(R.string.err_register_failed)
+    is com.tinhcd.myesalessfa.domain.AppError.Rule -> message ?: strings(R.string.err_register_failed)
+    is com.tinhcd.myesalessfa.domain.AppError.Unknown -> message ?: strings(R.string.err_register_failed)
 }

@@ -71,7 +71,7 @@ class AccountViewModel @Inject constructor(
                 }
 
                 is DataResult.Failure -> _state.update {
-                    it.copy(changing = false, error = result.error.passwordMessage())
+                    it.copy(changing = false, error = result.error.passwordMessage(strings))
                 }
             }
         }
@@ -86,24 +86,24 @@ class AccountViewModel @Inject constructor(
  * is the one the rep can do something about. It arrives as invalid_credentials
  * from the re-authentication, exactly as it does at sign-in.
  */
-private fun AppError.passwordMessage(): String = when (this) {
+private fun AppError.passwordMessage(strings: AppStrings): String = when (this) {
     is AppError.Auth -> when (message) {
-        "invalid_credentials" -> "Mật khẩu hiện tại không đúng"
-        else -> "Phiên đăng nhập đã hết hạn, đăng nhập lại"
+        "invalid_credentials" -> strings(R.string.err_current_password_wrong)
+        else -> strings(R.string.err_session_expired)
     }
 
-    is AppError.Network -> "Không có kết nối mạng"
-    is AppError.Server -> message.orFallback()
-    is AppError.Rule -> message.orFallback()
+    is AppError.Network -> strings(R.string.lg_6)
+    is AppError.Server -> message.orFallback(strings(R.string.err_password_change_failed))
+    is AppError.Rule -> message.orFallback(strings(R.string.err_password_change_failed))
     is AppError.Unknown -> when {
         message?.contains("invalid", ignoreCase = true) == true ||
             message?.contains("credentials", ignoreCase = true) == true ->
-            "Mật khẩu hiện tại không đúng"
+            strings(R.string.err_current_password_wrong)
 
-        else -> message.orFallback()
+        else -> message.orFallback(strings(R.string.err_password_change_failed))
     }
 }
 
-private fun String?.orFallback(): String =
+private fun String?.orFallback(fallback: String): String =
     this?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() }
-        ?: "Chưa đổi được mật khẩu, thử lại"
+        ?: fallback

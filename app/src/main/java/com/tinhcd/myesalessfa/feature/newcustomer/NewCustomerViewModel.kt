@@ -155,7 +155,7 @@ class NewCustomerViewModel @Inject constructor(
 
                 is DataResult.Failure ->
                     _state.update {
-                        it.copy(submitting = false, error = result.error.registrationMessage())
+                        it.copy(submitting = false, error = result.error.registrationMessage(strings))
                     }
             }
         }
@@ -173,14 +173,14 @@ private inline fun <T> DataResult<T>.onSuccess(block: (T) -> Unit) {
  * The server's refusals are specific — which field it would not accept — so they
  * are preferred over anything this screen could say in their place.
  */
-private fun AppError.registrationMessage(): String = when (this) {
-    is AppError.Network -> "Không có kết nối mạng"
-    is AppError.Auth -> "Phiên đăng nhập đã hết hạn, đăng nhập lại"
-    is AppError.Server -> message.orFallback()
-    is AppError.Rule -> message.orFallback()
-    is AppError.Unknown -> message.orFallback()
+private fun AppError.registrationMessage(strings: AppStrings): String = when (this) {
+    is AppError.Network -> strings(R.string.lg_6)
+    is AppError.Auth -> strings(R.string.err_session_expired)
+    is AppError.Server -> message.orFallback(strings(R.string.err_customer_register_failed))
+    is AppError.Rule -> message.orFallback(strings(R.string.err_customer_register_failed))
+    is AppError.Unknown -> message.orFallback(strings(R.string.err_customer_register_failed))
 }
 
-private fun String?.orFallback(): String =
+private fun String?.orFallback(fallback: String): String =
     this?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() }
-        ?: "Chưa đăng ký được khách hàng, thử lại"
+        ?: fallback

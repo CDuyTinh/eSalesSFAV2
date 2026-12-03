@@ -252,7 +252,7 @@ private fun FilterRow(selected: WorkNoteFilter, onSelect: (WorkNoteFilter) -> Un
                 modifier = Modifier.clickable { onSelect(filter) },
             ) {
                 Text(
-                    text = filter.label,
+                    text = stringResource(filter.label),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                 )

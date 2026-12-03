@@ -517,7 +517,7 @@ private fun PosmItemCard(item: PosmAtCustomer, onClick: () -> Unit, onRecall: ()
 
             if (item.isChecked && item.countedQty != null) {
                 Text(
-                    "Thực tế ${item.countedQty} ${item.unitName} - ${item.photoCount} ảnh",
+                    stringResource(R.string.posm_actual, item.countedQty!!, item.unitName, item.photoCount),
                     style = MaterialTheme.typography.labelSmall,
                     // Fewer than the records claim is the finding this step exists
                     // to surface, so it is coloured rather than buried in grey.

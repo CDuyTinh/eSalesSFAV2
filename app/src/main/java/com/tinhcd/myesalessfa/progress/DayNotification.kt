@@ -85,6 +85,6 @@ fun dayNotification(
  */
 internal fun dayLine(strings: AppStrings, day: TodaySnapshot): String = buildList {
     add(strings(R.string.day_notif_orders, day.orderCount))
-    if (day.revenue > 0) add(compactMoney(day.revenue))
+    if (day.revenue > 0) add(compactMoney(day.revenue, strings.english))
     day.monthPercent?.let { add(strings(R.string.day_notif_month, it)) }
 }.joinToString(" · ")

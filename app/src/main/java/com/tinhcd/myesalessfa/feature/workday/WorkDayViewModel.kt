@@ -209,7 +209,7 @@ class WorkDayViewModel @Inject constructor(
                 // are still running — and a rep standing in the depot can act on
                 // that. `AppError.Server` carries the message the function raised.
                 is DataResult.Failure -> _state.update {
-                    it.copy(submitting = false, error = result.error.punchMessage())
+                    it.copy(submitting = false, error = result.error.punchMessage(strings))
                 }
             }
         }
@@ -223,14 +223,14 @@ class WorkDayViewModel @Inject constructor(
  * "Không chấm công được" tells them to phone somebody. The generic strings here
  * are only for the failures that carry no message of their own.
  */
-private fun AppError.punchMessage(): String = when (this) {
-    is AppError.Network -> "Không có kết nối mạng"
-    is AppError.Auth -> "Phiên đăng nhập đã hết hạn, đăng nhập lại"
-    is AppError.Server -> message.orFallback()
-    is AppError.Rule -> message.orFallback()
-    is AppError.Unknown -> message.orFallback()
+private fun AppError.punchMessage(strings: AppStrings): String = when (this) {
+    is AppError.Network -> strings(R.string.lg_6)
+    is AppError.Auth -> strings(R.string.err_session_expired)
+    is AppError.Server -> message.orFallback(strings(R.string.err_punch_failed))
+    is AppError.Rule -> message.orFallback(strings(R.string.err_punch_failed))
+    is AppError.Unknown -> message.orFallback(strings(R.string.err_punch_failed))
 }
 
-private fun String?.orFallback(): String =
+private fun String?.orFallback(fallback: String): String =
     this?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() }
-        ?: "Chưa chấm công được, thử lại"
+        ?: fallback

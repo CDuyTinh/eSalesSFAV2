@@ -22,4 +22,5 @@
     <!-- Thành phần chung (2) -->
     <string name="core_10">Phiên bản %1$s không còn được hỗ trợ. Vui lòng cập nhật để tiếp tục làm việc.</string>
     <string name="core_11">Bạn đang dùng phiên bản %1$s. Cập nhật để có các thay đổi mới nhất.</string>
+    <string name="core_loading">Đang tải</string>
 </resources>

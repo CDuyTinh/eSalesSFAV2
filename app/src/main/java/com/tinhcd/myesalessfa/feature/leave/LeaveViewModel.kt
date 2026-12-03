@@ -104,7 +104,7 @@ class LeaveViewModel @Inject constructor(
                 // fixes by changing the dates, and closing the form would make
                 // them type the whole thing again.
                 is DataResult.Failure ->
-                    _state.update { it.copy(busy = false, error = result.error.leaveMessage()) }
+                    _state.update { it.copy(busy = false, error = result.error.leaveMessage(strings)) }
             }
         }
     }
@@ -131,7 +131,7 @@ class LeaveViewModel @Inject constructor(
                         it.copy(
                             busy = false,
                             withdrawing = null,
-                            error = result.error.leaveMessage(),
+                            error = result.error.leaveMessage(strings),
                         )
                     }
                     // Somebody ruled on it while the rep was looking at it, so the
@@ -150,14 +150,14 @@ class LeaveViewModel @Inject constructor(
  * The server's refusals here are the specific ones — an overlapping period, a
  * request already decided — and both tell the rep what to do next.
  */
-private fun AppError.leaveMessage(): String = when (this) {
-    is AppError.Network -> "Không có kết nối mạng"
-    is AppError.Auth -> "Phiên đăng nhập đã hết hạn, đăng nhập lại"
-    is AppError.Server -> message.orFallback()
-    is AppError.Rule -> message.orFallback()
-    is AppError.Unknown -> message.orFallback()
+private fun AppError.leaveMessage(strings: AppStrings): String = when (this) {
+    is AppError.Network -> strings(R.string.lg_6)
+    is AppError.Auth -> strings(R.string.err_session_expired)
+    is AppError.Server -> message.orFallback(strings(R.string.err_leave_send_failed))
+    is AppError.Rule -> message.orFallback(strings(R.string.err_leave_send_failed))
+    is AppError.Unknown -> message.orFallback(strings(R.string.err_leave_send_failed))
 }
 
-private fun String?.orFallback(): String =
+private fun String?.orFallback(fallback: String): String =
     this?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() }
-        ?: "Chưa gửi được đơn, thử lại"
+        ?: fallback

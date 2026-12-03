@@ -785,11 +785,11 @@ private fun LoyaltyJoinedCard(program: LoyaltyProgram) {
                 }
 
                 if (program.isPending) {
-                    ProgramChip("Chờ duyệt", MaterialTheme.colorScheme.tertiary)
+                    ProgramChip(stringResource(R.string.sfa_20), MaterialTheme.colorScheme.tertiary)
                 } else if (program.isMet) {
-                    ProgramChip("Đã đạt", MaterialTheme.status.success)
+                    ProgramChip(stringResource(R.string.loyalty_met), MaterialTheme.status.success)
                 } else {
-                    ProgramChip("Đang tích", MaterialTheme.colorScheme.primary)
+                    ProgramChip(stringResource(R.string.loyalty_accruing), MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -816,7 +816,7 @@ private fun LoyaltyJoinedCard(program: LoyaltyProgram) {
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    "Thưởng " + formatPercent(program.rewardPercent),
+                    stringResource(R.string.loyalty_reward, formatPercent(program.rewardPercent)),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -824,9 +824,9 @@ private fun LoyaltyJoinedCard(program: LoyaltyProgram) {
 
             Text(
                 if (program.isMet) {
-                    "Đã đạt mức, thưởng tính cuối kỳ"
+                    stringResource(R.string.loyalty_met_note)
                 } else {
-                    "Còn thiếu " + loyaltyValue(program.remaining, program.countsBy)
+                    stringResource(R.string.loyalty_remaining, loyaltyValue(program.remaining, program.countsBy))
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = if (program.isMet) {
@@ -837,7 +837,7 @@ private fun LoyaltyJoinedCard(program: LoyaltyProgram) {
             )
 
             Text(
-                "Kỳ " + program.fromDate + " đến " + program.toDate,
+                stringResource(R.string.loyalty_period, program.fromDate, program.toDate),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -871,14 +871,14 @@ private fun LoyaltyOpenCard(
                     )
                     Text(
                         offer.programCode +
-                            (offer.regisToDate?.let { " | hạn đăng ký " + it } ?: ""),
+                            (offer.regisToDate?.let { " | " + stringResource(R.string.loyalty_register_by, it) } ?: ""),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
                 if (!offer.anyAvailable) {
-                    ProgramChip("Hết suất", MaterialTheme.colorScheme.outline)
+                    ProgramChip(stringResource(R.string.sfb_24), MaterialTheme.colorScheme.outline)
                 }
             }
 
@@ -896,7 +896,7 @@ private fun LoyaltyOpenCard(
             if (!expanded) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Chạm để chọn bậc",
+                    stringResource(R.string.loyalty_tap_to_pick),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -917,9 +917,8 @@ private fun LoyaltyOpenCard(
                             // The band, then what it pays, then what is left of the
                             // rep's allocation — only where a ceiling exists.
                             loyaltyBand(level, offer.countsBy) +
-                                " · thưởng " +
-                                formatPercent(level.rewardBasisPoints / 100.0) +
-                                (level.slotsLeft?.let { " · còn " + it + " suất" } ?: ""),
+                                " · " + stringResource(R.string.loyalty_level_reward, formatPercent(level.rewardBasisPoints / 100.0)) +
+                                (level.slotsLeft?.let { " · " + stringResource(R.string.loyalty_slots_left, it) } ?: ""),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -928,13 +927,13 @@ private fun LoyaltyOpenCard(
                     OutlinedButton(
                         onClick = { onRegister(level.levelId) },
                         enabled = level.available && canRegister && !registering,
-                    ) { Text(if (level.available) "Đăng ký" else "Hết suất") }
+                    ) { Text(stringResource(if (level.available) R.string.sfb_28 else R.string.sfb_24)) }
                 }
             }
 
             if (!canRegister) {
                 Text(
-                    "Cần đang trong cuộc viếng thăm mới đăng ký được.",
+                    stringResource(R.string.loyalty_needs_visit),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -946,20 +945,22 @@ private fun LoyaltyOpenCard(
 /**
  * A band read out in the unit it is counted in.
  *
- * The top band has no ceiling — LevelTo null — and says "trở lên" rather than
- * showing an empty upper bound.
+ * The top band has no ceiling — LevelTo null — and says "trở lên" ("and up")
+ * rather than showing an empty upper bound.
  */
+@Composable
 private fun loyaltyBand(level: LoyaltyLevel, countsBy: LoyaltyCountsBy): String {
     val from = loyaltyValue(level.targetFrom, countsBy)
     val to = level.targetTo
-    return if (to == null) "$from trở lên" else "$from - ${loyaltyValue(to, countsBy)}"
+    return if (to == null) stringResource(R.string.loyalty_band_open, from) else "$from - ${loyaltyValue(to, countsBy)}"
 }
 
 /** Money reads as money; a quantity programme counts units, not dong. */
+@Composable
 private fun loyaltyValue(value: Long, countsBy: LoyaltyCountsBy): String =
     when (countsBy) {
         LoyaltyCountsBy.AMOUNT -> formatDong(value)
-        LoyaltyCountsBy.QUANTITY -> "$value đơn vị"
+        LoyaltyCountsBy.QUANTITY -> stringResource(R.string.loyalty_units, value)
     }
 
 /** 2.5 rather than 2.50, and 3 rather than 3.0 — a percentage a rep reads aloud. */

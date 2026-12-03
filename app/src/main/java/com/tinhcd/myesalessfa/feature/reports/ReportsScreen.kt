@@ -302,7 +302,7 @@ private val HeaderOverlap = 44.dp
 @Composable
 private fun periodLabel(state: ReportsUiState): String = when (state.kind) {
     ReportKind.ACTIVITIES -> stringResource(R.string.sfc_83, DateFormat.format(state.date))
-    ReportKind.SALES -> MonthFormat.format(state.month)
+    ReportKind.SALES -> stringResource(R.string.report_month_of, MonthFormat.format(state.month))
     else -> "${DateFormat.format(state.window.fromDate)} - ${DateFormat.format(state.window.toDate)}"
 }
 
@@ -715,7 +715,7 @@ private fun EmptyCut() {
 
 private val DateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-private val MonthFormat = DateTimeFormatter.ofPattern("'Tháng' MM/yyyy")
+private val MonthFormat = DateTimeFormatter.ofPattern("MM/yyyy")
 
 private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")
 
@@ -890,7 +890,7 @@ private fun parseReportInstant(raw: String): LocalDateTime? {
 /** The time in the shop, as the card's lower line says it. */
 @Composable
 private fun ActivityRow.stayLabel(): String = when {
-    minutes != null -> "${minutes} phút"
+    minutes != null -> stringResource(R.string.minutes_n, minutes!!)
     checkInAtEpochMs != null && checkOutAtEpochMs == null -> stringResource(R.string.shell_visiting)
     else -> status.label()
 }

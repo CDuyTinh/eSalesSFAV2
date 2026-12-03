@@ -99,8 +99,9 @@ fun SkeletonCard(modifier: Modifier = Modifier, lines: Int = 2) {
 /** A list still loading: a few cards, enough to fill the first screen. */
 @Composable
 fun SkeletonList(modifier: Modifier = Modifier, count: Int = 6, lines: Int = 2) {
+    val loading = stringResource(R.string.core_loading)
     Column(
-        modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = "Đang tải" },
+        modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = loading },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         repeat(count) { SkeletonCard(lines = lines) }
@@ -113,8 +114,9 @@ fun SkeletonList(modifier: Modifier = Modifier, count: Int = 6, lines: Int = 2) 
  */
 @Composable
 fun SkeletonDetailCard(modifier: Modifier = Modifier, rows: Int = 10) {
+    val loading = stringResource(R.string.core_loading)
     Card(
-        modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = "Đang tải" },
+        modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = loading },
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(Modifier.padding(horizontal = 12.dp)) {
@@ -137,8 +139,9 @@ fun SkeletonDetailCard(modifier: Modifier = Modifier, rows: Int = 10) {
 /** Tổng quan still loading: the day's figures, the month's bars, the chart. */
 @Composable
 fun SkeletonDashboard(modifier: Modifier = Modifier) {
+    val loading = stringResource(R.string.core_loading)
     Column(
-        modifier.fillMaxSize().padding(16.dp).semantics { contentDescription = "Đang tải" },
+        modifier.fillMaxSize().padding(16.dp).semantics { contentDescription = loading },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Trong ngày: the revenue, then three figures side by side.
@@ -193,8 +196,9 @@ fun SkeletonDashboard(modifier: Modifier = Modifier) {
  */
 @Composable
 fun SkeletonForm(modifier: Modifier = Modifier, fields: Int = 4) {
+    val loading = stringResource(R.string.core_loading)
     Column(
-        modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = "Đang tải" },
+        modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = loading },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Card(Modifier.fillMaxWidth()) {
@@ -217,7 +221,8 @@ fun SkeletonForm(modifier: Modifier = Modifier, fields: Int = 4) {
 /** A map still loading: the whole area shimmering, a card at its foot. */
 @Composable
 fun SkeletonMap(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().shimmer().semantics { contentDescription = "Đang tải" }) {
+    val loading = stringResource(R.string.core_loading)
+    Box(modifier.fillMaxSize().shimmer().semantics { contentDescription = loading }) {
         Card(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),
         ) {

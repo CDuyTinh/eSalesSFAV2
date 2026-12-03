@@ -310,7 +310,7 @@ private fun ProgramCard(program: DisplayProgram, onClick: () -> Unit) {
 
             if (program.isScored) {
                 Text(
-                    "Thực tế ${program.countedFaces} mặt - ${program.photoCount} ảnh",
+                    stringResource(R.string.display_actual, program.countedFaces ?: 0, program.photoCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -1002,4 +1002,40 @@
     <string name="day_notif_month">Month KPI %1$d%%</string>
     <string name="day_notif_channel">Working day</string>
     <string name="day_notif_channel_desc">The day\'s progress, and location recording until you clock out</string>
+
+    <!-- Strings that were hard-coded (review 2026-12-03) -->
+    <string name="err_session_expired">Your session has expired, please sign in again</string>
+    <string name="err_current_password_wrong">The current password is incorrect</string>
+    <string name="err_password_change_failed">Couldn\'t change the password, try again</string>
+    <string name="err_target_save_failed">Couldn\'t save the target, try again</string>
+    <string name="err_leave_send_failed">Couldn\'t send the request, try again</string>
+    <string name="err_customer_register_failed">Couldn\'t register the customer, try again</string>
+    <string name="err_collection_failed">Couldn\'t record the payment, try again</string>
+    <string name="err_register_failed">Couldn\'t register</string>
+    <string name="err_punch_failed">Couldn\'t record the punch, try again</string>
+    <string name="err_save_failed_retry">Couldn\'t save, try again</string>
+    <string name="err_status_change_failed">Couldn\'t change the status</string>
+    <string name="err_promotions_load_failed">Couldn\'t load the promotions</string>
+    <string name="note_filter_open">Open</string>
+    <string name="note_filter_done">Done</string>
+    <string name="plan_scope_mine">Mine</string>
+    <string name="loyalty_met">Met</string>
+    <string name="loyalty_accruing">Accruing</string>
+    <string name="loyalty_reward">Reward %1$s</string>
+    <string name="loyalty_met_note">Level met, the reward is paid at the end of the period</string>
+    <string name="loyalty_remaining">%1$s to go</string>
+    <string name="loyalty_period">Period %1$s to %2$s</string>
+    <string name="loyalty_register_by">register by %1$s</string>
+    <string name="loyalty_tap_to_pick">Tap to choose a level</string>
+    <string name="loyalty_level_reward">reward %1$s</string>
+    <string name="loyalty_slots_left">%1$d slots left</string>
+    <string name="loyalty_needs_visit">You can register only during a visit.</string>
+    <string name="loyalty_band_open">%1$s and up</string>
+    <string name="loyalty_units">%1$d units</string>
+    <string name="posm_actual">Counted %1$d %2$s - %3$d photos</string>
+    <string name="display_actual">Counted %1$d facings - %2$d photos</string>
+    <string name="report_month_of">Month %1$s</string>
+    <string name="minutes_n">%1$d min</string>
+    <string name="push_channel">Notifications</string>
+    <string name="push_channel_desc">Approvals, plans and targets from your manager</string>
 </resources>

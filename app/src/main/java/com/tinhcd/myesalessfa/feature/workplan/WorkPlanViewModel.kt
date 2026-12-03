@@ -2,6 +2,7 @@ package com.tinhcd.myesalessfa.feature.workplan
 
 import androidx.lifecycle.SavedStateHandle
 import com.tinhcd.myesalessfa.core.ui.AppStrings
+import androidx.annotation.StringRes
 import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,10 +33,10 @@ import javax.inject.Inject
 enum class WorkPlanPage { LIST, DETAIL, EDIT, PICK_OBJECT }
 
 /** The two halves of the legacy's two menu entries, as one switch. */
-enum class WorkPlanScope(val label: String) {
-    ALL("Tất cả"),
-    MINE("Tôi lập"),
-    ASSIGNED("Được giao"),
+enum class WorkPlanScope(@StringRes val label: Int) {
+    ALL(R.string.filter_all),
+    MINE(R.string.plan_scope_mine),
+    ASSIGNED(R.string.sfb_242),
 }
 
 data class WorkPlanUiState(
@@ -377,7 +378,7 @@ class WorkPlanViewModel @Inject constructor(
                 // plan whose state moved under the rep, most often — so its
                 // message is what gets shown rather than a generic one.
                 is DataResult.Failure -> _state.update {
-                    it.copy(working = false, error = result.error.transitionMessage())
+                    it.copy(working = false, error = result.error.transitionMessage(strings))
                 }
             }
         }
@@ -418,10 +419,10 @@ class WorkPlanViewModel @Inject constructor(
  * moved under the rep, most often — and Postgres already says exactly why. A
  * generic "không đổi được trạng thái" would throw that away.
  */
-private fun AppError.transitionMessage(): String = when (this) {
-    is AppError.Network -> "Không có kết nối mạng"
-    is AppError.Auth -> "Phiên đăng nhập đã hết hạn, đăng nhập lại"
-    is AppError.Server -> message ?: "Không đổi được trạng thái"
-    is AppError.Rule -> message ?: "Không đổi được trạng thái"
-    is AppError.Unknown -> message ?: "Không đổi được trạng thái"
+private fun AppError.transitionMessage(strings: AppStrings): String = when (this) {
+    is AppError.Network -> strings(R.string.lg_6)
+    is AppError.Auth -> strings(R.string.err_session_expired)
+    is AppError.Server -> message ?: strings(R.string.err_status_change_failed)
+    is AppError.Rule -> message ?: strings(R.string.err_status_change_failed)
+    is AppError.Unknown -> message ?: strings(R.string.err_status_change_failed)
 }

@@ -40,6 +40,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
 import com.tinhcd.myesalessfa.core.ui.HeaderShape
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
@@ -70,6 +71,7 @@ data class PromotionCatalogueUiState(
 @HiltViewModel
 class PromotionCatalogueViewModel @Inject constructor(
     private val repository: PromotionCatalogueRepository,
+    private val strings: AppStrings,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PromotionCatalogueUiState())
@@ -85,7 +87,7 @@ class PromotionCatalogueViewModel @Inject constructor(
             when (val r = repository.running()) {
                 is DataResult.Success -> _state.update { it.copy(loading = false, promotions = r.data) }
                 is DataResult.Failure -> _state.update {
-                    it.copy(loading = false, error = "Không tải được chương trình khuyến mãi")
+                    it.copy(loading = false, error = strings(R.string.err_promotions_load_failed))
                 }
             }
         }

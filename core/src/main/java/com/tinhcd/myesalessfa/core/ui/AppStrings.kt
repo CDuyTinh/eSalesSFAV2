@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.annotation.StringRes
+import com.tinhcd.myesalessfa.core.ui.theme.AppLanguage
 import com.tinhcd.myesalessfa.core.ui.theme.LanguageSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
@@ -26,6 +27,9 @@ class AppStrings @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) {
     @Volatile private var cached: Pair<String, Resources>? = null
+
+    /** Whether the rep chose English, for wording built in code (see compactMoney). */
+    val english: Boolean get() = LanguageSettings.stored(context) == AppLanguage.EN
 
     operator fun invoke(@StringRes id: Int, vararg args: Any): String =
         if (args.isEmpty()) resources().getString(id) else resources().getString(id, *args)

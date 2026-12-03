@@ -142,7 +142,7 @@ class ReceivablesViewModel @Inject constructor(
 
                 is DataResult.Failure ->
                     updateOpen {
-                        it.copy(submitting = false, error = result.error.collectMessage())
+                        it.copy(submitting = false, error = result.error.collectMessage(strings))
                     }
             }
         }
@@ -171,14 +171,14 @@ class ReceivablesViewModel @Inject constructor(
  * figure that lets the rep fix what they typed. Anything this screen said in its
  * place would be worse.
  */
-private fun AppError.collectMessage(): String = when (this) {
-    is AppError.Network -> "Không có kết nối mạng"
-    is AppError.Auth -> "Phiên đăng nhập đã hết hạn, đăng nhập lại"
-    is AppError.Server -> message.orFallback()
-    is AppError.Rule -> message.orFallback()
-    is AppError.Unknown -> message.orFallback()
+private fun AppError.collectMessage(strings: AppStrings): String = when (this) {
+    is AppError.Network -> strings(R.string.lg_6)
+    is AppError.Auth -> strings(R.string.err_session_expired)
+    is AppError.Server -> message.orFallback(strings(R.string.err_collection_failed))
+    is AppError.Rule -> message.orFallback(strings(R.string.err_collection_failed))
+    is AppError.Unknown -> message.orFallback(strings(R.string.err_collection_failed))
 }
 
-private fun String?.orFallback(): String =
+private fun String?.orFallback(fallback: String): String =
     this?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() }
-        ?: "Chưa ghi nhận được số tiền thu, thử lại"
+        ?: fallback

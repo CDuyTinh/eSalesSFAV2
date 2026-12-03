@@ -22,4 +22,5 @@
     <!-- Thành phần chung (2) -->
     <string name="core_10">Version %1$s is no longer supported. Please update to keep working.</string>
     <string name="core_11">You are on version %1$s. Update to get the latest changes.</string>
+    <string name="core_loading">Loading</string>
 </resources>

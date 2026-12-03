@@ -1006,4 +1006,40 @@
     <string name="day_notif_month">KPI tháng %1$d%%</string>
     <string name="day_notif_channel">Ngày làm việc</string>
     <string name="day_notif_channel_desc">Tiến độ trong ngày và việc ghi vị trí đến khi chấm công ra</string>
+
+    <!-- Chuá»i cÃ²n viáº¿t cá»©ng trong code (rÃ  soÃ¡t 2026-12-03) -->
+    <string name="err_session_expired">Phiên đăng nhập đã hết hạn, đăng nhập lại</string>
+    <string name="err_current_password_wrong">Mật khẩu hiện tại không đúng</string>
+    <string name="err_password_change_failed">Chưa đổi được mật khẩu, thử lại</string>
+    <string name="err_target_save_failed">Chưa lưu được chỉ tiêu, thử lại</string>
+    <string name="err_leave_send_failed">Chưa gửi được đơn, thử lại</string>
+    <string name="err_customer_register_failed">Chưa đăng ký được khách hàng, thử lại</string>
+    <string name="err_collection_failed">Chưa ghi nhận được số tiền thu, thử lại</string>
+    <string name="err_register_failed">Không đăng ký được</string>
+    <string name="err_punch_failed">Chưa chấm công được, thử lại</string>
+    <string name="err_save_failed_retry">Chưa lưu được, thử lại</string>
+    <string name="err_status_change_failed">Không đổi được trạng thái</string>
+    <string name="err_promotions_load_failed">Không tải được chương trình khuyến mãi</string>
+    <string name="note_filter_open">Đang mở</string>
+    <string name="note_filter_done">Đã xong</string>
+    <string name="plan_scope_mine">Tôi lập</string>
+    <string name="loyalty_met">Đã đạt</string>
+    <string name="loyalty_accruing">Đang tích</string>
+    <string name="loyalty_reward">Thưởng %1$s</string>
+    <string name="loyalty_met_note">Đã đạt mức, thưởng tính cuối kỳ</string>
+    <string name="loyalty_remaining">Còn thiếu %1$s</string>
+    <string name="loyalty_period">Kỳ %1$s đến %2$s</string>
+    <string name="loyalty_register_by">hạn đăng ký %1$s</string>
+    <string name="loyalty_tap_to_pick">Chạm để chọn bậc</string>
+    <string name="loyalty_level_reward">thưởng %1$s</string>
+    <string name="loyalty_slots_left">còn %1$d suất</string>
+    <string name="loyalty_needs_visit">Cần đang trong cuộc viếng thăm mới đăng ký được.</string>
+    <string name="loyalty_band_open">%1$s trở lên</string>
+    <string name="loyalty_units">%1$d đơn vị</string>
+    <string name="posm_actual">Thực tế %1$d %2$s - %3$d ảnh</string>
+    <string name="display_actual">Thực tế %1$d mặt - %2$d ảnh</string>
+    <string name="report_month_of">Tháng %1$s</string>
+    <string name="minutes_n">%1$d phút</string>
+    <string name="push_channel">Thông báo</string>
+    <string name="push_channel_desc">Duyệt đơn, kế hoạch và chỉ tiêu từ quản lý</string>
 </resources>

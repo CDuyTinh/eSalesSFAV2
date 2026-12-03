@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.tinhcd.myesalessfa.MainActivity
 import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 
 /**
  * The channel pushes arrive on, and showing one while the app is open.
@@ -31,13 +32,15 @@ object PushNotifications {
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Thông báo", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Duyệt đơn, kế hoạch và chỉ tiêu từ quản lý"
-                },
-            )
-        }
+        // Named in the language chosen in the app, not the phone's. Creating an
+        // existing channel again only renames it (the rep's own settings for it
+        // stay), so the name follows a language switch from the next start.
+        val strings = AppStrings(context.applicationContext)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, strings(R.string.push_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = strings(R.string.push_channel_desc)
+            },
+        )
     }
 
     fun show(context: Context, title: String?, body: String?, screen: String?) {
