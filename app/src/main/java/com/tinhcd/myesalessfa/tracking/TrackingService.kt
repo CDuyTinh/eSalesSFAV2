@@ -26,7 +26,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import javax.inject.Inject
 
@@ -79,6 +81,12 @@ class TrackingService : Service() {
             // The day's figures for the notification, which starts from the stored ones.
             scope.launch { progress.refresh() }
             collecting = scope.launch {
+                // The day this trace belongs to. The server keeps only the fixes
+                // between that day's clock-in and clock-out, and a day still open at
+                // midnight is closed overnight by the database
+                // (close_stale_work_days), so past midnight the trace would only
+                // spend battery on fixes that are thrown away.
+                val day = LocalDate.now()
                 val intervalMs = trace.intervalSeconds() * 1000L
                 trace.flush()
                 // A fresh fix now, so the trace starts at clock-in rather than one
@@ -93,10 +101,16 @@ class TrackingService : Service() {
                     )
                     trace.flush()
                 }
-                location.updates(intervalMs).collect { fix ->
-                    trace.record(fix.copy(batteryPct = batteryPct()))
-                    trace.flush()
-                }
+                location.updates(intervalMs)
+                    .takeWhile { LocalDate.now() == day }
+                    .collect { fix ->
+                        trace.record(fix.copy(batteryPct = batteryPct()))
+                        trace.flush()
+                    }
+                // Reached at the first fix past midnight, or when the updates end
+                // because location was taken away: either way nothing is left to
+                // record, and the notification should not go on saying otherwise.
+                stopTracking()
             }
         }
         return START_STICKY
