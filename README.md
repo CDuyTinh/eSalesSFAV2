@@ -1,3 +1,125 @@
-# eSalesSFAV2
+# eSales SFA
 
 [![Android CI](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml/badge.svg)](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml)
+
+A sales-force-automation app for field sales reps: plan the day's route, check in at each outlet, count stock, take orders with promotions applied, audit displays and POSM, and clock in and out of the working day. Its companion for supervisors and area managers is **[eSales Manager](https://github.com/CDuyTinh/eSalesManagerV2)**. Both apps run on one Supabase (PostgreSQL) backend, whose schema, row-level security, Edge Functions and SQL tests live in this repository under [`supabase/`](supabase).
+
+Kotlin · Jetpack Compose · Hilt · Coroutines/Flow · Room · Retrofit · Supabase · CameraX · ML Kit · NFC · Glance
+
+> All data is invented demo data (outlets, products, brands, people), seeded by the migrations.
+
+## What a rep does with it
+
+| Tab | What is there |
+|---|---|
+| **Overview** | Today's sales, visits and orders; the month's KPIs against target; sales trend chart |
+| **Prepare** | Daily target, focus products, running promotions, distributor stock |
+| **Visits** | Today's route (from the outlet plan and its 4-week cycle), map, check-in. Inside a visit: outside check, stock count, take order, display audit, POSM, market survey, customer feedback (photos and voice), near-expiry lots |
+| **Work** | Work plans and assigned tasks, work notes, leave requests |
+| **More** | Reports (daily activity, monthly sales, orders, SKU, programmes, work results), receivables, new-customer registration, programme sign-ups, notifications, account (appearance, language, password) |
+
+The working day frames everything: the rep clocks in at the distributor (GPS + photo), the day's location trace runs until they clock out, and a day still open after midnight is closed overnight by the database.
+
+## Engineering highlights
+
+- **Server-driven app.** The bottom bar, its sheets and the steps of a visit come from the database (`menu_item`, `sales_step`). The app renders what it supports and padlocks the rest ([`AppMenu.kt`](domain/src/main/kotlin/com/tinhcd/myesalessfa/domain/model/AppMenu.kt), [`Workflow.kt`](domain/src/main/kotlin/com/tinhcd/myesalessfa/domain/model/Workflow.kt)), so a market can drop a feature without a release.
+- **Security lives in the database.** Every table has row-level security; RPCs that cross a rep's own data are `security definer` and check team membership themselves; Edge Functions call the database with the caller's JWT. An SQL test suite runs against the linked project inside rolled-back transactions ([`supabase/tests`](supabase/tests), [`scripts/run-db-tests.sh`](scripts/run-db-tests.sh)).
+- **A promotion engine in PostgreSQL**, ported from a legacy .NET engine: quantity/amount breaks, budgets and lot caps per level, pick-one promotion groups, default gifts by stock, geographic targeting, display rewards paid on orders.
+- **Proof of presence at check-in:** GPS distance with a reason when too far; a two-lens capture (shop front, then the rep) merged into one stamped photo ([`DualCameraCapture.kt`](app/src/main/java/com/tinhcd/myesalessfa/feature/photo/DualCameraCapture.kt)); an NFC tag at the outlet whose match is decided by a database trigger, not by the client ([`NfcTagReader.kt`](app/src/main/java/com/tinhcd/myesalessfa/feature/nfc/NfcTagReader.kt)).
+- **Barcode scanning** in Take order with CameraX + ML Kit, bundled model, works offline ([`BarcodeScanner.kt`](app/src/main/java/com/tinhcd/myesalessfa/feature/scan/BarcodeScanner.kt)).
+- **Location trace during working hours:** a location-type foreground service writes fixes to an on-device queue and sends them in batches ([`TrackingService.kt`](app/src/main/java/com/tinhcd/myesalessfa/tracking/TrackingService.kt), [`TraceQueue.kt`](data/src/main/java/com/tinhcd/myesalessfa/data/local/TraceQueue.kt)); the server keeps only points between clock-in and clock-out; `pg_cron` closes days left open at midnight.
+- **Home-screen widget and live progress:** a Jetpack Glance widget for today's visits, orders and sales ([`TodayWidget.kt`](app/src/main/java/com/tinhcd/myesalessfa/progress/widget/TodayWidget.kt)), and a day notification that uses Android 16 `ProgressStyle` with a promoted Live Update, falling back to a plain progress bar ([`DayNotification.kt`](app/src/main/java/com/tinhcd/myesalessfa/progress/DayNotification.kt)).
+- **Motion:** shared-element transitions from a route card into the outlet screen and back, predictive back, and list motion on the route: staggered entrance, `animateItem`, animated status colours, pull to refresh, skeleton cross-fade, and a "breathing" ring on the outlet being visited, drawn in the draw phase so the card never recomposes ([`SharedTransitions.kt`](core/src/main/java/com/tinhcd/myesalessfa/core/ui/SharedTransitions.kt), [`RouteScreen.kt`](app/src/main/java/com/tinhcd/myesalessfa/feature/route/RouteScreen.kt)).
+- **Performance:** a Baseline Profile generated by a UI Automator journey, and a startup Macrobenchmark comparing no compilation with the profile ([`baselineprofile/`](baselineprofile)).
+- **Everyday polish:** Paging 3 for the order report, skeleton screens instead of spinners, dark mode, Vietnamese/English switchable inside the app, one runtime-permission flow for every screen, FCM push that opens the right screen, and an in-app "update available / update required" gate.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Android["Android (Gradle modules)"]
+        app[":app<br/>Compose screens, ViewModels, navigation,<br/>widget, foreground service, FCM"]
+        core[":core<br/>design system, location, camera/photo,<br/>audio, permissions, strings"]
+        data[":data<br/>Retrofit services, Room cache,<br/>repositories, Hilt modules"]
+        domain[":domain<br/>pure Kotlin: models, business rules,<br/>repository interfaces"]
+        bp[":baselineprofile<br/>profile generator, macrobenchmark"]
+        app --> core & data & domain
+        core --> domain
+        data --> domain
+        bp -. measures .-> app
+    end
+    subgraph Supabase
+        auth["Auth"]
+        fn["Edge Functions<br/>(Deno / TypeScript)"]
+        pg[("PostgreSQL<br/>RLS, RPCs, triggers, pg_cron")]
+        st["Storage<br/>(visit photos, audio)"]
+        fn --> pg
+    end
+    data -- "sign-in (supabase-kt)" --> auth
+    data -- "HTTPS + user's JWT" --> fn
+    data -- "uploads" --> st
+```
+
+- **MVVM with a pure-Kotlin domain.** `:domain` has no Android dependency, which is where most of the tests are.
+- **Online for transactions, cached for reference.** Reference data (products, prices, promotions, settings, menu, translations) is synced into Room; visits, orders and punches go straight to the server.
+- **One definition of a figure.** The rep's reports and the manager's reports call the same database functions, so the two apps cannot disagree about what "sales" means.
+
+## Tech stack
+
+| Area | Libraries |
+|---|---|
+| Language & build | Kotlin 2.2, AGP 9.2, version catalog, KSP; compile/target SDK 37, min SDK 26 |
+| UI | Jetpack Compose (BOM 2026.02), Material 3, Navigation Compose, Glance, Coil 3, Maps Compose |
+| DI & async | Hilt, Coroutines, Flow |
+| Data | Retrofit 3 + OkHttp 5 + kotlinx.serialization, Room 2.8, Paging 3, supabase-kt (auth) |
+| Device | CameraX, ML Kit barcode scanning, NFC reader mode, Fused Location, foreground service, FCM |
+| Performance | Baseline Profile, Macrobenchmark, ProfileInstaller |
+| Tests | JUnit, MockK, Turbine, Robolectric (Compose UI), Room in-memory, MockWebServer, SQL tests |
+| Backend | Supabase: PostgreSQL, RLS, Edge Functions (Deno/TypeScript), Storage, pg_cron |
+
+## Backend (`supabase/`)
+
+- **161 migrations**: the schema, RLS policies, RPCs, triggers, scheduled jobs and the demo dataset.
+- **68 Edge Functions**: 56 for this app and 12 (`mgr-*`) for eSales Manager.
+- **11 SQL test files** covering permissions, coverage and report figures, the promotion engine, display rewards, NFC tags and the nightly day closing.
+- **Scheduled jobs (`pg_cron`)**: route hand-overs taking effect at 00:05, and days left open closed at 00:15 (Vietnam time).
+
+## Tests and CI
+
+- **499 JVM tests**: 416 in `:domain`, 37 in `:data` (DAOs, services against MockWebServer), 37 in `:app` (ViewModels, Compose UI on Robolectric), 9 in `:core`.
+- **SQL tests** run with `bash scripts/run-db-tests.sh` against the linked project, each file in one transaction that is rolled back.
+- **GitHub Actions** builds the debug APK, runs every unit test and Android Lint on each push and pull request, uploads the APK and reports, and turns a failure's root cause into annotations that can be read without signing in ([`.github/workflows/android.yml`](.github/workflows/android.yml)).
+
+## Build and run
+
+Requirements: Android Studio with JDK 21, and a Supabase project of your own.
+
+1. Create `local.properties` (it is gitignored):
+   ```properties
+   supabase.url=https://<project-ref>.supabase.co
+   supabase.publishableKey=<publishable key>
+   supabase.projectRef=<project-ref>
+   maps.apiKey=<Google Maps key, optional>
+   ```
+2. Add `app/google-services.json` from a Firebase project of your own (for FCM).
+3. Set up the backend with the [Supabase CLI](https://supabase.com/docs/guides/cli):
+   ```bash
+   supabase link --project-ref <project-ref>
+   supabase db push                      # schema, functions in SQL, demo data
+   supabase functions deploy <name>      # each folder under supabase/functions
+   pwsh -File scripts/seed_auth_users.ps1   # sign-in accounts for the demo staff
+   ```
+4. Build: `./gradlew :app:assembleDebug`
+
+Startup benchmark (on a device with at least 25% battery):
+
+```bash
+./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest
+```
+
+## Roadmap
+
+- Offline-first visits and orders: an outbox in Room drained by WorkManager, with idempotent submits.
+- Release build with R8 and signing in CI; published APK size and startup numbers.
+- Screenshots and a short demo video in this README.
+- A Kotlin Multiplatform module shared with eSales Manager.
