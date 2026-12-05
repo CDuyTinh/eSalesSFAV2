@@ -1,0 +1,10 @@
+# Signs in with USERNAME and PASSWORD passed to maestro with -e; never written
+# here. Run only when the app opens on the sign-in form.
+appId: com.tinhcd.myesalessfa
+---
+- tapOn: ".*(Username|Tên đăng nhập).*"
+- inputText: ${USERNAME}
+- tapOn: ".*(Password|Mật khẩu).*"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Sign in|Đăng nhập"

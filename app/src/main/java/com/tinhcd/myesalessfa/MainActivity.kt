@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModel
@@ -131,8 +133,14 @@ class MainActivity : ComponentActivity() {
                 when (val destination = start) {
                     null -> SplashHold()
                     // The background only: every screen draws its own bars and insets,
-                    // so a Scaffold here had no padding to give.
-                    else -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    // so a Scaffold here had no padding to give. Test tags are shown to
+                    // UI tests run from outside the app (Maestro, UI Automator) as ids.
+                    else -> Box(
+                        Modifier
+                            .fillMaxSize()
+                            .semantics { testTagsAsResourceId = true }
+                            .background(MaterialTheme.colorScheme.background),
+                    ) {
                         AppNavHost(startDestination = destination)
                     }
                 }

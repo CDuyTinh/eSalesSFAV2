@@ -1,0 +1,48 @@
+# End to end on a real phone against the real backend: a rep's first minutes,
+# read only. Opens the app (signing in when there is no session), checks that
+# Overview shows the day, opens today's route, then the running promotions.
+# Nothing is written: no clock-in, no check-in, no order.
+#
+#   maestro test .maestro/browse-the-day.yaml -e USERNAME=<rep> -e PASSWORD=<password>
+#
+# Labels are matched in either of the app's languages; the tabs by their test
+# tags (tab_<code>), since a label like "Visits" also appears on Overview.
+# Screenshots land in the run's folder under ~/.maestro/tests.
+appId: com.tinhcd.myesalessfa
+name: Browse the day (read only)
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible: "Sign in|Đăng nhập"
+    file: sign-in.yaml
+
+# Overview: the bottom bar and the day's figures, not an error.
+- extendedWaitUntil:
+    visible: "Overview|Tổng quan"
+    timeout: 20000
+- assertNotVisible: ".*(Couldn't load|Không tải được).*"
+- takeScreenshot: overview
+
+# Today's route, or the note that the day has not started: the route opens after
+# clock-in, which this flow does not do.
+- tapOn:
+    id: "tab_CHECK_IN"
+- extendedWaitUntil:
+    visible: ".*(Today's route|Tuyến hôm nay|The sales day has not started|Chưa bắt đầu ngày bán hàng).*"
+    timeout: 15000
+- takeScreenshot: visits
+
+# Prepare > Promotions: the programmes running for the rep's branch.
+- tapOn:
+    id: "tab_PREPARATION"
+- tapOn: "Promotions|Chương trình khuyến mãi"
+- extendedWaitUntil:
+    visible: ".*(programmes running|chương trình đang chạy|No promotions are running|Hiện không có chương trình).*"
+    timeout: 15000
+- assertNotVisible: ".*(Couldn't load the promotions|Không tải được chương trình khuyến mãi).*"
+- takeScreenshot: promotions
+- back

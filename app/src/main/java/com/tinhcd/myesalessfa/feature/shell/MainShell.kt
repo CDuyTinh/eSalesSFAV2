@@ -66,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -309,6 +310,9 @@ private fun ShellBottomBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
+                        // For UI tests (Maestro, UI Automator): the tab by its code, not
+                        // by a label that changes with the language and may repeat on screen.
+                        .testTag("tab_${tab.code}")
                         .clickable { onSelect(tab) }
                         .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
