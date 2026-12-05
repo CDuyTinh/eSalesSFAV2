@@ -1,24 +1,23 @@
 package com.tinhcd.myesalessfa.data.repository
 
 import android.util.Log
-
 import com.tinhcd.myesalessfa.data.di.ApplicationScope
-import com.tinhcd.myesalessfa.data.remote.dto.SalespersonDto
 import com.tinhcd.myesalessfa.data.push.PushTokens
-import com.tinhcd.myesalessfa.data.session.SessionStore
-import com.tinhcd.myesalessfa.domain.AppError
+import com.tinhcd.myesalessfa.data.remote.dto.SalespersonDto
+import com.tinhcd.myesalessfa.data.remote.dto.activeLanguage
 import com.tinhcd.myesalessfa.data.remote.http.orThrow
+import com.tinhcd.myesalessfa.data.remote.service.BootstrapService
+import com.tinhcd.myesalessfa.data.session.SessionStore
+import com.tinhcd.myesalessfa.data.util.SingleFlight
+import com.tinhcd.myesalessfa.domain.AppError
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.Salesperson
 import com.tinhcd.myesalessfa.domain.model.SessionState
 import com.tinhcd.myesalessfa.domain.repository.AuthRepository
-import com.tinhcd.myesalessfa.data.remote.service.BootstrapService
-import com.tinhcd.myesalessfa.data.remote.dto.activeLanguage
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
-import com.tinhcd.myesalessfa.data.util.SingleFlight
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Supabase Auth is email-based, but reps have always typed a code like
@@ -159,6 +159,10 @@ class AuthRepositoryImpl @Inject constructor(
     private suspend fun fetchProfile(): DataResult<Salesperson> {
         val row = try {
             service.bootstrap(lang = activeLanguage()).orThrow().salesperson
+        } catch (e: CancellationException) {
+            // The caller went away: not a failed bootstrap, and no reason to mark the
+            // session as having no profile.
+            throw e
         } catch (e: Exception) {
             // Logged because the rep is shown a fixed sentence, and without this a
             // failed bootstrap left no record anywhere of what the server said.
@@ -271,7 +275,16 @@ private fun SalespersonDto.toDomain() = Salesperson(
     branchName = branch?.name.orEmpty(),
 )
 
+/**
+ * Where the repositories turn an exception into an [AppError].
+ *
+ * Cancellation is not an error. A coroutine is cancelled when its screen goes away,
+ * and catching that as `Exception` would hand back a failure, letting the cancelled
+ * caller carry on as if the request had failed. It is thrown on, so the coroutine
+ * stops as structured concurrency means it to.
+ */
 internal fun Exception.toAppError(): AppError {
+    if (this is CancellationException) throw this
     val text = message.orEmpty()
     return when {
         text.contains("Invalid login", ignoreCase = true) ||
