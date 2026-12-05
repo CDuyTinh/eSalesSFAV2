@@ -45,11 +45,14 @@ jobs:
 
       # Unit tests include the Compose UI and Room tests, which run on the JVM
       # through Robolectric, so no emulator is needed.
+      # The release build runs R8 (signed with the debug key here: the release key
+      # is not on CI yet), so what R8 can see at build time -- a class missing
+      # behind a library, a broken keep rule -- fails the push.
       # Teed to a file so a failure can be raised as annotations below.
       - name: Build, test and lint
         run: |
           set -o pipefail
-          ./gradlew assembleDebug testDebugUnitTest :domain:test :app:lintDebug --stacktrace 2>&1 | tee build.log
+          ./gradlew assembleDebug :app:assembleRelease testDebugUnitTest :domain:test :app:lintDebug --stacktrace 2>&1 | tee build.log
 
       # The job log needs a signed-in viewer; annotations do not. The lines that
       # say what broke -- the failing task, the root cause, compiler errors,
