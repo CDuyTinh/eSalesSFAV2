@@ -1,5 +1,6 @@
 package com.tinhcd.myesalessfa.feature.auth
 
+import androidx.activity.compose.ReportDrawn
 import android.content.res.Configuration
 import com.tinhcd.myesalessfa.R
 import androidx.compose.ui.res.stringResource
@@ -86,6 +87,8 @@ fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Signed out, the form is all there is to start up to.
+    ReportDrawn()
 
     LaunchedEffect(state.signedIn) {
         if (state.signedIn) onSignedIn()

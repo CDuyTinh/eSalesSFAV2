@@ -5,6 +5,7 @@ import android.content.Intent
 import com.tinhcd.myesalessfa.push.PushRoute
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import android.graphics.Color
@@ -29,6 +30,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.metrics.performance.FrameData
+import androidx.metrics.performance.JankStats
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.LanguageSettings
 import com.tinhcd.myesalessfa.core.ui.theme.ThemeSettings
@@ -80,6 +83,11 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var themeSettings: ThemeSettings
 
+    // Debug builds only: every janky frame goes to logcat with the screen, tab and
+    // list it happened in (adb logcat -s JankStats). Release builds are measured
+    // by the macrobenchmark in :baselineprofile instead.
+    private var jankStats: JankStats? = null
+
     // Ngôn ngữ: every resource this activity reads comes from a context set to
     // the app's language, not the phone's.
     override fun attachBaseContext(newBase: Context) {
@@ -130,6 +138,28 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        if (BuildConfig.DEBUG) jankStats = JankStats.createAndTrack(window, JankLog)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        jankStats?.isTrackingEnabled = true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        jankStats?.isTrackingEnabled = false
+    }
+}
+
+/** One line per janky frame: how long it took, and what the screens tagged it with. */
+private object JankLog : JankStats.OnFrameListener {
+    override fun onFrame(volatileFrameData: FrameData) {
+        if (!volatileFrameData.isJank) return
+        // The same object is reused for the next frame: read it now, keep nothing.
+        val ms = volatileFrameData.frameDurationUiNanos / 1_000_000
+        val where = volatileFrameData.states.joinToString { "${it.key}=${it.value}" }
+        Log.d("JankStats", "$ms ms [$where]")
     }
 }
 

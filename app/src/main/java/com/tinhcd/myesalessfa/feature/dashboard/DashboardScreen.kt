@@ -1,5 +1,6 @@
 package com.tinhcd.myesalessfa.feature.dashboard
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.background
 import com.tinhcd.myesalessfa.R
 import androidx.compose.ui.res.stringResource
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,6 +57,7 @@ import com.tinhcd.myesalessfa.core.ui.KpiBar
 import com.tinhcd.myesalessfa.core.ui.PercentPill
 import com.tinhcd.myesalessfa.core.ui.SkeletonDashboard
 import com.tinhcd.myesalessfa.core.ui.StatTile
+import com.tinhcd.myesalessfa.core.ui.TrackScrollJank
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
 import com.tinhcd.myesalessfa.domain.model.ChartRange
@@ -82,6 +85,10 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // Startup is over for the rep once today's figures, or the reason there are
+    // none, are on screen. The startup benchmark reads this as time to full display.
+    ReportDrawnWhen { !state.loading }
 
     // Coming back from the bell does not recompose this tab, so the badge would
     // sit on the number it had before the rep read anything. Re-counting on
@@ -207,8 +214,11 @@ private fun Figures(
     error: String?,
     onRangeSelected: (ChartRange) -> Unit,
 ) {
+    val listState = rememberLazyListState()
+    TrackScrollJank(listState, "DashboardList")
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

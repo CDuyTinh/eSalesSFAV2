@@ -36,6 +36,9 @@ dependencies {
     api(libs.androidx.lifecycle.viewmodel.compose)
     // rememberLauncherForActivityResult, for the shared permission request.
     implementation(libs.androidx.activity.compose)
+    // JankStats: the app's activity reports janky frames, and screens tag them
+    // through JankTracking.kt with where the rep was and what was scrolling.
+    api(libs.androidx.metrics.performance)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.exifinterface)

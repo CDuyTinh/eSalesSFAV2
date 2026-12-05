@@ -1,5 +1,6 @@
 package com.tinhcd.myesalessfa.feature.route
 
+import androidx.activity.compose.ReportDrawnWhen
 import android.content.Intent
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.SharedKeys
@@ -53,6 +54,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,6 +113,7 @@ import coil3.compose.AsyncImage
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
 import com.tinhcd.myesalessfa.core.ui.SearchBox
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
+import com.tinhcd.myesalessfa.core.ui.TrackScrollJank
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
 import com.tinhcd.myesalessfa.domain.model.Customer
@@ -146,6 +149,9 @@ fun RouteScreen(
     viewModel: RouteViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // Fully drawn once the day's outlets, or the reason there are none, are shown.
+    ReportDrawnWhen { !state.loading }
 
     // Coming back from a check-in, the list must reflect it.
     LaunchedEffect(Unit) { viewModel.load() }
@@ -523,8 +529,11 @@ private fun StopList(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
         )
 
+        val listState = rememberLazyListState()
+        TrackScrollJank(listState, "RouteList")
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            state = listState,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (stops.isEmpty()) {

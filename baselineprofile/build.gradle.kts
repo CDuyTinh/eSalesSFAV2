@@ -5,6 +5,17 @@
 //   ./gradlew :app:generateBaselineProfile        writes app/src/release/generated/
 //   ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest
 // The second prints cold-start times with and without the profile.
+//
+// Over wireless debugging, a connection that drops for a moment fails the Gradle
+// task even though the phone carries on. The same run, detached from adb, with
+// the results left on the phone (Git Bash: export MSYS_NO_PATHCONV=1 first):
+//   ./gradlew :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease
+//   adb install -r app/build/outputs/apk/benchmarkRelease/app-benchmarkRelease.apk
+//   adb install -r baselineprofile/build/outputs/apk/benchmarkRelease/baselineprofile-benchmarkRelease.apk
+//   adb shell "nohup am instrument -w -r -e class com.tinhcd.myesalessfa.baselineprofile.StartupBenchmark
+//     com.tinhcd.myesalessfa.baselineprofile/androidx.test.runner.AndroidJUnitRunner > /data/local/tmp/bench.out 2>&1 &"
+//   adb shell cat /data/local/tmp/bench.out     # done once it ends in INSTRUMENTATION_CODE
+// (-w matters: UI Automator needs the instrumenting shell alive until the end.)
 plugins {
     alias(libs.plugins.android.test)
     alias(libs.plugins.baselineprofile)

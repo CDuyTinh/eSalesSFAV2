@@ -61,6 +61,8 @@ glance = "1.1.1"
 benchmark = "1.5.0"
 profileinstaller = "1.4.1"
 uiautomator = "2.3.0"
+# Janky frames, tagged with the screen and the list being scrolled (debug builds).
+metricsPerformance = "1.0.0"
 # Long lists (Báo cáo đơn hàng) load a page at a time as the rep scrolls.
 paging = "3.3.6"
 playServicesLocation = "21.4.0"
@@ -159,6 +161,7 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+androidx-metrics-performance = { group = "androidx.metrics", name = "metrics-performance", version.ref = "metricsPerformance" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }

@@ -12,6 +12,25 @@ plugins {
     alias(libs.plugins.google.services) apply false
 }
 
+// Every Compose module: the classes declared stable in compose-stability.conf,
+// and compiler reports on request:
+//   ./gradlew :app:compileReleaseKotlin :core:compileReleaseKotlin -PcomposeReports
+// writes build/compose_compiler/ in each Compose module: per composable whether
+// it can be skipped, per class whether Compose treats it as stable, and totals.
+val stabilityConfig = layout.projectDirectory.file("compose-stability.conf")
+subprojects {
+    pluginManager.withPlugin("org.jetbrains.kotlin.plugin.compose") {
+        extensions.configure<org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension> {
+            stabilityConfigurationFiles.add(stabilityConfig)
+            if (providers.gradleProperty("composeReports").isPresent) {
+                val dir = layout.buildDirectory.dir("compose_compiler")
+                reportsDestination.set(dir)
+                metricsDestination.set(dir)
+            }
+        }
+    }
+}
+
 // AGP 9.2.1 compiles with Kotlin 2.2.0, which refuses to read class metadata
 // newer than 2.3.0. Left alone, transitive dependencies drag kotlin-stdlib up
 // to 2.4.0 and every file that touches `Unit` fails to compile. Pinning the

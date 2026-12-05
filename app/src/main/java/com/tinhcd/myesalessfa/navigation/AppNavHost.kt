@@ -10,6 +10,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
@@ -21,6 +22,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.tinhcd.myesalessfa.core.ui.TrackJankState
 import androidx.navigation.navArgument
 import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.model.SupportedMenu
@@ -132,12 +135,24 @@ object Routes {
         if (surveyTypeId != null) "?surveyTypeId=$surveyTypeId" else ""
 }
 
+/**
+ * Janky frames (debug builds) name the screen they were drawn on. Its own
+ * composable so that following the back stack recomposes only this, not the
+ * whole graph, on every navigation.
+ */
+@Composable
+private fun TrackScreenForJank(navController: NavHostController) {
+    val entry by navController.currentBackStackEntryAsState()
+    TrackJankState("Screen", entry?.destination?.route)
+}
+
 @Composable
 fun AppNavHost(
     startDestination: String,
     navController: NavHostController = rememberNavController(),
 ) {
     FollowPushRoute(navController, Routes.SHELL, ::pushDestination)
+    TrackScreenForJank(navController)
 
     // One shared-transition scope around the whole graph, so an element can
     // travel from one destination to the next (the shop's picture from a route

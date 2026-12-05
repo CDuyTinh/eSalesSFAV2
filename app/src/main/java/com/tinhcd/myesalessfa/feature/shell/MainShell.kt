@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.tinhcd.myesalessfa.BuildConfig
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.ReportDrawn
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -82,6 +83,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tinhcd.myesalessfa.core.ui.tileColor
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
 import com.tinhcd.myesalessfa.core.ui.SkeletonDashboard
+import com.tinhcd.myesalessfa.core.ui.TrackJankState
 import com.tinhcd.myesalessfa.core.ui.theme.brand
 import com.tinhcd.myesalessfa.domain.model.MenuEntry
 import com.tinhcd.myesalessfa.domain.model.RouteStop
@@ -123,6 +125,7 @@ fun MainShell(
     viewModel: ShellViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    TrackJankState("Tab", state.selectedTab)
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -603,6 +606,8 @@ private fun DayNotStartedPanel(
     onOpenWorkDay: () -> Unit,
     onOpenDrawer: () -> Unit,
 ) {
+    // Nothing more to load: this is the whole screen until the day starts.
+    ReportDrawn()
     Column(Modifier.fillMaxSize()) {
         Surface(color = MaterialTheme.brand.header, contentColor = MaterialTheme.brand.onHeader) {
             Row(
