@@ -14,7 +14,8 @@ enum class WorkPlanStatus(val wire: String, val viLabel: String) {
     APPROVED("approved", "Đã duyệt"),
     REJECTED("rejected", "Bị từ chối"),
     COMPLETED("completed", "Hoàn thành"),
-    CANCELLED("cancelled", "Đã hủy");
+    CANCELLED("cancelled", "Đã hủy"),
+    ;
 
     /** Still asking the rep for something. */
     val isOpen: Boolean get() = this == DRAFT || this == SUBMITTED || this == APPROVED
@@ -29,7 +30,8 @@ enum class WorkPlanStatus(val wire: String, val viLabel: String) {
 enum class WorkPlanObjectKind(val wire: String, val viLabel: String) {
     CUSTOMER("customer", "Khách hàng"),
     SALESPERSON("salesperson", "Nhân viên"),
-    BRANCH("branch", "Nhà phân phối");
+    BRANCH("branch", "Nhà phân phối"),
+    ;
 
     companion object {
         fun fromWire(value: String?): WorkPlanObjectKind? =
@@ -172,15 +174,21 @@ data class DraftWorkPlan(
     )
 
     fun withObject(target: WorkPlanObject): DraftWorkPlan =
-        if (objects.any { it.targetId == target.targetId }) this
-        else copy(objects = objects + target)
+        if (objects.any { it.targetId == target.targetId }) {
+            this
+        } else {
+            copy(objects = objects + target)
+        }
 
     fun withoutObject(targetId: String): DraftWorkPlan =
         copy(objects = objects.filterNot { it.targetId == targetId })
 
     fun toggleObject(target: WorkPlanObject): DraftWorkPlan =
-        if (objects.any { it.targetId == target.targetId }) withoutObject(target.targetId)
-        else withObject(target)
+        if (objects.any { it.targetId == target.targetId }) {
+            withoutObject(target.targetId)
+        } else {
+            withObject(target)
+        }
 
     val windowIsSane: Boolean
         get() = fromAt.isNotBlank() && toAt.isNotBlank() && toAt > fromAt

@@ -1,13 +1,13 @@
 package com.tinhcd.myesalessfa.feature.incall.steps
 
 import androidx.lifecycle.SavedStateHandle
-import com.tinhcd.myesalessfa.core.ui.AppStrings
-import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.location.LocationProvider
 import com.tinhcd.myesalessfa.core.photo.PhotoStore
 import com.tinhcd.myesalessfa.core.photo.PhotoTarget
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.DraftNearExpiry
 import com.tinhcd.myesalessfa.domain.model.NearExpiryLot
@@ -94,8 +94,10 @@ class NearExpiryViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val step = (workflowRepository.step(SupportedSteps.STOCK_OUT_DATE)
-                as? DataResult.Success)?.data
+            val step = (
+                workflowRepository.step(SupportedSteps.STOCK_OUT_DATE)
+                    as? DataResult.Success
+                )?.data
             val title = step?.let { configRepository.translate(it.titleKey) }.orEmpty()
 
             // `input_lot_num_then_eght` — eight over there, configurable here so a

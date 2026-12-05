@@ -1,8 +1,6 @@
 package com.tinhcd.myesalessfa.core.ui
 
 import androidx.compose.foundation.background
-import com.tinhcd.myesalessfa.core.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,10 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tinhcd.myesalessfa.core.R
 import com.tinhcd.myesalessfa.core.ui.theme.brand
 
 @Composable
@@ -94,7 +94,7 @@ fun ErrorBox(
 fun formatDong(amount: Long): String {
     val digits = amount.toString()
     val grouped = digits.reversed().chunked(3).joinToString(".").reversed()
-    return "${grouped} đ"
+    return "$grouped đ"
 }
 
 /**

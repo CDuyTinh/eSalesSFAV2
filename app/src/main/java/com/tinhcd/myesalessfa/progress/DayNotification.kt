@@ -48,7 +48,7 @@ fun dayNotification(
             ),
         )
 
-    if (day == null || day.visitPlanned == 0 && day.visitDone == 0) {
+    if (day == null || (day.visitPlanned == 0 && day.visitDone == 0)) {
         return builder
             .setContentTitle(strings(R.string.day_notif_title))
             .setContentText(strings(R.string.day_notif_tracking))

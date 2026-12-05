@@ -2,13 +2,6 @@ package com.tinhcd.myesalessfa.feature.incall.steps
 
 import android.Manifest
 import androidx.activity.compose.BackHandler
-import com.tinhcd.myesalessfa.feature.common.reasonsText
-import com.tinhcd.myesalessfa.feature.common.label
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.ui.theme.status
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
-import com.tinhcd.myesalessfa.feature.scan.BarcodeScanner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,20 +23,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.CardGiftcard
-import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.LocalOffer
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
@@ -51,6 +44,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -60,7 +54,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -81,12 +74,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import com.tinhcd.myesalessfa.core.ui.ButtonPair
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
@@ -94,22 +90,26 @@ import com.tinhcd.myesalessfa.core.ui.SearchBox
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.formatDong
 import com.tinhcd.myesalessfa.core.ui.theme.brand
-import com.tinhcd.myesalessfa.domain.model.EarnedPromotion
+import com.tinhcd.myesalessfa.core.ui.theme.status
+import com.tinhcd.myesalessfa.domain.model.AppliedManualPromotion
 import com.tinhcd.myesalessfa.domain.model.DisplayRewardDue
 import com.tinhcd.myesalessfa.domain.model.DisplayRewardType
-import com.tinhcd.myesalessfa.domain.model.OrderLine
-import com.tinhcd.myesalessfa.domain.model.PromotionChoice
-import com.tinhcd.myesalessfa.domain.model.PromotionGift
-import com.tinhcd.myesalessfa.domain.model.AppliedManualPromotion
+import com.tinhcd.myesalessfa.domain.model.EarnedPromotion
 import com.tinhcd.myesalessfa.domain.model.ManualPromotion
 import com.tinhcd.myesalessfa.domain.model.ManualPromotionType
+import com.tinhcd.myesalessfa.domain.model.OrderLine
+import com.tinhcd.myesalessfa.domain.model.PricedProduct
+import com.tinhcd.myesalessfa.domain.model.ProductSort
+import com.tinhcd.myesalessfa.domain.model.PromotionChoice
+import com.tinhcd.myesalessfa.domain.model.PromotionGift
 import com.tinhcd.myesalessfa.domain.model.PromotionReward
 import com.tinhcd.myesalessfa.domain.model.PromotionScope
 import com.tinhcd.myesalessfa.domain.model.PromotionSuggestion
 import com.tinhcd.myesalessfa.domain.model.PromotionSummary
-import com.tinhcd.myesalessfa.domain.model.PricedProduct
-import com.tinhcd.myesalessfa.domain.model.ProductSort
 import com.tinhcd.myesalessfa.domain.model.SuggestedPart
+import com.tinhcd.myesalessfa.feature.common.label
+import com.tinhcd.myesalessfa.feature.common.reasonsText
+import com.tinhcd.myesalessfa.feature.scan.BarcodeScanner
 
 /**
  * Đặt hàng, laid out the way the app it replaces lays it out.
@@ -1189,7 +1189,6 @@ private fun SortSheet(
         }
     }
 }
-
 
 // =============================================================================
 // Small shared pieces

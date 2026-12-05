@@ -1,9 +1,6 @@
 package com.tinhcd.myesalessfa.feature.account
 
 import androidx.compose.foundation.background
-import com.tinhcd.myesalessfa.feature.common.label
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,23 +42,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tinhcd.myesalessfa.core.ui.PrimaryButton
-import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
-import com.tinhcd.myesalessfa.feature.settings.AppearanceCard
-import com.tinhcd.myesalessfa.feature.settings.LanguageCard
-import com.tinhcd.myesalessfa.core.ui.theme.AppLanguage
-import com.tinhcd.myesalessfa.core.ui.theme.ThemeMode
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.HeaderBand
+import com.tinhcd.myesalessfa.core.ui.PrimaryButton
+import com.tinhcd.myesalessfa.core.ui.theme.AppLanguage
+import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
+import com.tinhcd.myesalessfa.core.ui.theme.ThemeMode
 import com.tinhcd.myesalessfa.core.ui.theme.brand
 import com.tinhcd.myesalessfa.domain.model.PasswordChange
 import com.tinhcd.myesalessfa.domain.model.PasswordRule
 import com.tinhcd.myesalessfa.domain.model.Salesperson
+import com.tinhcd.myesalessfa.feature.common.label
+import com.tinhcd.myesalessfa.feature.settings.AppearanceCard
+import com.tinhcd.myesalessfa.feature.settings.LanguageCard
 
 /**
  * Who the rep is signed in as, and the one thing they can change about it.
@@ -121,7 +121,7 @@ private fun AccountContent(
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-        HeaderBand()
+            HeaderBand()
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),

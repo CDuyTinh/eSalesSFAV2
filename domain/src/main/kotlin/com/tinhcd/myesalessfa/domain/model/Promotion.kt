@@ -417,7 +417,10 @@ data class LevelCapCut(
 }
 
 enum class DisplayRewardType(val wireValue: String) {
-    AMOUNT("amount"), PERCENT("percent"), GOODS("goods");
+    AMOUNT("amount"),
+    PERCENT("percent"),
+    GOODS("goods"),
+    ;
 
     companion object {
         fun fromWire(value: String): DisplayRewardType = entries.firstOrNull { it.wireValue == value } ?: AMOUNT

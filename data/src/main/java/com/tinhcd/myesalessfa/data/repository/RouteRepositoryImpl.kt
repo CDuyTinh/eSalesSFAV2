@@ -1,8 +1,8 @@
 package com.tinhcd.myesalessfa.data.repository
 
 import com.tinhcd.myesalessfa.data.remote.dto.CustomerDto
-import com.tinhcd.myesalessfa.data.remote.service.RouteService
 import com.tinhcd.myesalessfa.data.remote.dto.RouteStopDto
+import com.tinhcd.myesalessfa.data.remote.service.RouteService
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.Customer
 import com.tinhcd.myesalessfa.domain.model.RouteStop

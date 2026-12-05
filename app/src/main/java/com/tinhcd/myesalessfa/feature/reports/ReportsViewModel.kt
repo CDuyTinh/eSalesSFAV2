@@ -1,22 +1,16 @@
 package com.tinhcd.myesalessfa.feature.reports
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.annotation.StringRes
-import com.tinhcd.myesalessfa.core.ui.AppStrings
-import com.tinhcd.myesalessfa.R
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.paging.OffsetPagingSource
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.ActivityReport
 import com.tinhcd.myesalessfa.domain.model.OrderReport
@@ -30,9 +24,15 @@ import com.tinhcd.myesalessfa.domain.model.TradeReportKind
 import com.tinhcd.myesalessfa.domain.model.WorkResultReport
 import com.tinhcd.myesalessfa.domain.repository.ReportRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -56,7 +56,8 @@ enum class ReportKind(
     ORDERS("orders", R.string.rk_orders, R.string.rk_orders_sub),
     SKU("sku", R.string.rk_sku, R.string.rk_sku_sub),
     TRADE("trade", R.string.rk_trade, R.string.rk_trade_sub),
-    WORK_RESULT("work_result", R.string.rk_work, R.string.rk_work_sub);
+    WORK_RESULT("work_result", R.string.rk_work, R.string.rk_work_sub),
+    ;
 
     companion object {
         fun fromWire(value: String?): ReportKind =

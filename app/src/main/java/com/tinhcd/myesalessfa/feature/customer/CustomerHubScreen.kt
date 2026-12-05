@@ -1,11 +1,8 @@
 package com.tinhcd.myesalessfa.feature.customer
 
 import android.content.Intent
-import androidx.annotation.StringRes
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.ui.theme.status
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,13 +62,15 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
 import com.tinhcd.myesalessfa.core.ui.SharedKeys
-import com.tinhcd.myesalessfa.core.ui.sharedContainer
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.formatDong
+import com.tinhcd.myesalessfa.core.ui.sharedContainer
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.CustomerInfo
 import com.tinhcd.myesalessfa.domain.model.DisplayProgram
 import com.tinhcd.myesalessfa.domain.model.DisplayProgramOffer

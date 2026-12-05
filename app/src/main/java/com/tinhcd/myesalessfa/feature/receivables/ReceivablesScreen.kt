@@ -1,9 +1,6 @@
 package com.tinhcd.myesalessfa.feature.receivables
 
 import androidx.compose.foundation.clickable
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.ui.theme.status
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -51,12 +49,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tinhcd.myesalessfa.core.ui.HeaderShape
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
+import com.tinhcd.myesalessfa.core.ui.HeaderShape
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.PaymentDraft
 import com.tinhcd.myesalessfa.domain.model.ReceivableCustomer
 import com.tinhcd.myesalessfa.domain.model.ReceivableInvoice

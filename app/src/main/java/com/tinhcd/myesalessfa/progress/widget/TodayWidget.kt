@@ -190,7 +190,7 @@ private fun TodayContent(labels: WidgetLabels) {
 }
 
 @Composable
-private fun Figure(text: String, modifier: GlanceModifier) {
+private fun Figure(text: String, modifier: GlanceModifier = GlanceModifier) {
     Text(
         text,
         style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold),

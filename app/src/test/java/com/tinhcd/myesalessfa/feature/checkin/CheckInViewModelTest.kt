@@ -11,6 +11,7 @@ import com.tinhcd.myesalessfa.domain.model.CheckInPolicy
 import com.tinhcd.myesalessfa.domain.model.CheckInRequest
 import com.tinhcd.myesalessfa.domain.model.Customer
 import com.tinhcd.myesalessfa.domain.model.GeoPoint
+import com.tinhcd.myesalessfa.domain.model.NfcTagOwner
 import com.tinhcd.myesalessfa.domain.model.ReasonCode
 import com.tinhcd.myesalessfa.domain.model.ReasonKind
 import com.tinhcd.myesalessfa.domain.model.RouteStop
@@ -18,10 +19,9 @@ import com.tinhcd.myesalessfa.domain.model.VisitStatus
 import com.tinhcd.myesalessfa.domain.repository.CheckInRepository
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
 import com.tinhcd.myesalessfa.domain.repository.NfcTagRepository
-import com.tinhcd.myesalessfa.domain.model.NfcTagOwner
-import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
 import com.tinhcd.myesalessfa.domain.repository.RouteRepository
 import com.tinhcd.myesalessfa.domain.usecase.EvaluateCheckInUseCase
+import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -65,7 +65,8 @@ class CheckInViewModelTest {
     private val atTheDoor = GeoPoint(10.98129, 106.65245, accuracyM = 10f)
     private val acrossTown = GeoPoint(11.0000, 106.6600, accuracyM = 10f)
 
-    private val farReason = ReasonCode(id = "r1", code = "FAR", name = "Ngoài bán kính", kind = ReasonKind.GPS_OUT_OF_RANGE)
+    private val farReason =
+        ReasonCode(id = "r1", code = "FAR", name = "Ngoài bán kính", kind = ReasonKind.GPS_OUT_OF_RANGE)
 
     private val routes = mockk<RouteRepository>()
     private val checkIns = mockk<CheckInRepository>()

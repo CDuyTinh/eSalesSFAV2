@@ -1,34 +1,10 @@
 package com.tinhcd.myesalessfa.feature.reports
 
-import androidx.compose.material.icons.filled.Storefront
-import com.tinhcd.myesalessfa.feature.common.label
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.ui.theme.status
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import coil3.compose.SubcomposeAsyncImage
-import androidx.compose.material.icons.filled.Event
-import java.time.OffsetDateTime
-import java.time.LocalDateTime
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.material.icons.filled.Work
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Route
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.automirrored.filled.Notes
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -47,34 +23,39 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TaskAlt
-import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.Work
+import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -84,6 +65,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -93,15 +75,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
+import coil3.compose.SubcomposeAsyncImage
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
 import com.tinhcd.myesalessfa.core.ui.Kpi
 import com.tinhcd.myesalessfa.core.ui.KpiBar
@@ -111,25 +107,29 @@ import com.tinhcd.myesalessfa.core.ui.StatTile
 import com.tinhcd.myesalessfa.core.ui.compactMoney
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.ActivityReport
 import com.tinhcd.myesalessfa.domain.model.ActivityRow
+import com.tinhcd.myesalessfa.domain.model.ActivitySummary
+import com.tinhcd.myesalessfa.domain.model.CustomerSales
 import com.tinhcd.myesalessfa.domain.model.OrderReportRow
 import com.tinhcd.myesalessfa.domain.model.OrderReportStatus
+import com.tinhcd.myesalessfa.domain.model.ProductSales
 import com.tinhcd.myesalessfa.domain.model.ReportWindow
+import com.tinhcd.myesalessfa.domain.model.SalesReport
 import com.tinhcd.myesalessfa.domain.model.SkuReportRow
 import com.tinhcd.myesalessfa.domain.model.TradeReportKind
 import com.tinhcd.myesalessfa.domain.model.TradeReportRow
+import com.tinhcd.myesalessfa.domain.model.VisitStatus
 import com.tinhcd.myesalessfa.domain.model.WorkPlanStatus
 import com.tinhcd.myesalessfa.domain.model.WorkResultRow
-import com.tinhcd.myesalessfa.domain.model.ActivitySummary
-import com.tinhcd.myesalessfa.domain.model.CustomerSales
-import com.tinhcd.myesalessfa.domain.model.ProductSales
-import com.tinhcd.myesalessfa.domain.model.SalesReport
-import com.tinhcd.myesalessfa.domain.model.VisitStatus
+import com.tinhcd.myesalessfa.feature.common.label
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -895,7 +895,6 @@ private fun ActivityRow.stayLabel(): String = when {
     else -> status.label()
 }
 
-
 // -----------------------------------------------------------------------------
 // The four window-based reports
 //
@@ -1282,8 +1281,11 @@ private fun SkuTab(
                 item {
                     ReportEmpty(
                         Icons.Default.Inventory2,
-                        if (state.skuQuery.isNotBlank()) stringResource(R.string.order_no_products)
-                        else stringResource(R.string.sfb_204),
+                        if (state.skuQuery.isNotBlank()) {
+                            stringResource(R.string.order_no_products)
+                        } else {
+                            stringResource(R.string.sfb_204)
+                        },
                     )
                 }
             } else {

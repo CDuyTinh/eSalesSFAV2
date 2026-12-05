@@ -1,13 +1,13 @@
 package com.tinhcd.myesalessfa.feature.incall
 
 import androidx.lifecycle.SavedStateHandle
-import com.tinhcd.myesalessfa.core.ui.uiText
-import com.tinhcd.myesalessfa.core.ui.UiText
-import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.photo.PhotoStore
 import com.tinhcd.myesalessfa.core.photo.PhotoTarget
+import com.tinhcd.myesalessfa.core.ui.UiText
+import com.tinhcd.myesalessfa.core.ui.uiText
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.Customer
 import com.tinhcd.myesalessfa.domain.model.VisitWorkflow

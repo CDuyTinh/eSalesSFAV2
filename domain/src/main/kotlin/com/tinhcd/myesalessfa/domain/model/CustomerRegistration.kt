@@ -78,7 +78,8 @@ data class RegisteredCustomer(
 enum class RegistrationStatus(val wire: String, val viLabel: String) {
     PENDING("pending", "Chờ duyệt"),
     APPROVED("approved", "Đã duyệt"),
-    REJECTED("rejected", "Bị từ chối");
+    REJECTED("rejected", "Bị từ chối"),
+    ;
 
     /** Only a registration still waiting can be corrected or withdrawn. */
     val isOpen: Boolean get() = this == PENDING

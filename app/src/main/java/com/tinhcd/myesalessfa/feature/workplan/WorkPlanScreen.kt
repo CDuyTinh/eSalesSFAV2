@@ -1,10 +1,6 @@
 package com.tinhcd.myesalessfa.feature.workplan
 
 import androidx.compose.foundation.background
-import com.tinhcd.myesalessfa.feature.common.label
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.ui.theme.status
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,11 +67,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tinhcd.myesalessfa.core.ui.HeaderShape
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
+import com.tinhcd.myesalessfa.core.ui.HeaderShape
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.DraftWorkPlan
 import com.tinhcd.myesalessfa.domain.model.WorkPlan
 import com.tinhcd.myesalessfa.domain.model.WorkPlanBoard
@@ -85,11 +84,12 @@ import com.tinhcd.myesalessfa.domain.model.WorkPlanObject
 import com.tinhcd.myesalessfa.domain.model.WorkPlanObjectKind
 import com.tinhcd.myesalessfa.domain.model.WorkPlanStatus
 import com.tinhcd.myesalessfa.domain.model.WorkWithCategory
+import com.tinhcd.myesalessfa.feature.common.label
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.YearMonth
 
 /**
  * Kế hoạch làm việc — the legacy's MY_TASK and WORKING_PLAN in one place.
@@ -580,7 +580,10 @@ private fun DetailPage(
             title = { Text(stringResource(R.string.sfa_185)) },
             text = { Text(stringResource(R.string.sfa_186)) },
             confirmButton = {
-                TextButton(onClick = { confirmingDelete = false; onDelete() }) { Text(stringResource(R.string.sfa_78)) }
+                TextButton(onClick = {
+                    confirmingDelete = false
+                    onDelete()
+                }) { Text(stringResource(R.string.sfa_78)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.sfa_83)) }
@@ -1221,7 +1224,6 @@ private fun windowLabel(fromAt: String, toAt: String): String {
         "${dayLabel(fromAt)} → ${dayLabel(toAt)}"
     }
 }
-
 
 // -----------------------------------------------------------------------------
 

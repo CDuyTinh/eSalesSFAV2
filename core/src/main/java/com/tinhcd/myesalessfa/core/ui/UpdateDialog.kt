@@ -1,8 +1,6 @@
 package com.tinhcd.myesalessfa.core.ui
 
 import android.content.ActivityNotFoundException
-import com.tinhcd.myesalessfa.core.R
-import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -17,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.tinhcd.myesalessfa.core.R
 
 /**
  * Tells the rep a newer build exists.
@@ -59,7 +59,15 @@ fun UpdateDialog(
             }
         },
         confirmButton = { TextButton(onClick = { openUpdate(context, url) }) { Text(stringResource(R.string.core_8)) } },
-        dismissButton = if (required) null else ({ TextButton(onClick = onLater) { Text(stringResource(R.string.permission_later)) } }),
+        dismissButton = if (required) {
+            null
+        } else {
+            (
+                {
+                    TextButton(onClick = onLater) { Text(stringResource(R.string.permission_later)) }
+                }
+                )
+        },
     )
 }
 

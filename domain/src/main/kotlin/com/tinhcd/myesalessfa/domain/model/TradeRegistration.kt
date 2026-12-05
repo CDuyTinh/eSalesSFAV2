@@ -3,7 +3,8 @@ package com.tinhcd.myesalessfa.domain.model
 /** Which kind of programme a registration is for. Legacy TradeType D / A. */
 enum class TradeKind(val wire: String, val viLabel: String) {
     DISPLAY("display", "Trưng bày"),
-    LOYALTY("loyalty", "Tích lũy");
+    LOYALTY("loyalty", "Tích lũy"),
+    ;
 
     companion object {
         fun fromWire(value: String): TradeKind =
@@ -15,7 +16,8 @@ enum class TradeKind(val wire: String, val viLabel: String) {
 enum class TradeRegistrationStatus(val wire: String, val viLabel: String) {
     PENDING("pending", "Chờ duyệt"),
     APPROVED("approved", "Đã duyệt"),
-    REJECTED("rejected", "Bị từ chối");
+    REJECTED("rejected", "Bị từ chối"),
+    ;
 
     companion object {
         fun fromWire(value: String): TradeRegistrationStatus =
@@ -83,8 +85,11 @@ data class TradeRegistrationBoard(
      * at all — nought per cent of nothing is not a figure worth drawing.
      */
     val slotProgress: Float?
-        get() = if (slotsTotal <= 0) null
-        else (slotsUsed.toFloat() / slotsTotal).coerceIn(0f, 1f)
+        get() = if (slotsTotal <= 0) {
+            null
+        } else {
+            (slotsUsed.toFloat() / slotsTotal).coerceIn(0f, 1f)
+        }
 
     /** Programmes of one kind, for a filter row that follows the kind tab. */
     fun programsOf(kind: TradeKind?): List<TradeProgramRef> =

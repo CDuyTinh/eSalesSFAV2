@@ -1,10 +1,6 @@
 package com.tinhcd.myesalessfa.feature.incall.steps
 
 import android.Manifest
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.R as CoreR
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,12 +51,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import com.tinhcd.myesalessfa.core.ui.ButtonPair
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
@@ -69,6 +68,7 @@ import com.tinhcd.myesalessfa.domain.model.PricedProduct
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
+import com.tinhcd.myesalessfa.core.R as CoreR
 
 /**
  * Hàng cận date.
@@ -184,7 +184,10 @@ fun NearExpiryScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmLeave = false; onDone() }) { Text(stringResource(R.string.sfa_14)) }
+                TextButton(onClick = {
+                    confirmLeave = false
+                    onDone()
+                }) { Text(stringResource(R.string.sfa_14)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.sfa_15)) }

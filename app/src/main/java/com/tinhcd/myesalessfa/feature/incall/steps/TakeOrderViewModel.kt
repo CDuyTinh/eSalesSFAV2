@@ -1,30 +1,30 @@
 package com.tinhcd.myesalessfa.feature.incall.steps
 
 import androidx.lifecycle.SavedStateHandle
-import com.tinhcd.myesalessfa.core.ui.uiText
-import com.tinhcd.myesalessfa.core.ui.UiText
-import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.ui.UiText
+import com.tinhcd.myesalessfa.core.ui.uiText
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.getOrNull
+import com.tinhcd.myesalessfa.domain.model.AppliedManualPromotion
+import com.tinhcd.myesalessfa.domain.model.CustomerInfo
 import com.tinhcd.myesalessfa.domain.model.DraftOrder
 import com.tinhcd.myesalessfa.domain.model.OrderLine
 import com.tinhcd.myesalessfa.domain.model.OrderSuggestion
 import com.tinhcd.myesalessfa.domain.model.PricedProduct
-import com.tinhcd.myesalessfa.domain.model.AppliedManualPromotion
-import com.tinhcd.myesalessfa.domain.model.PromotionChoice
-import com.tinhcd.myesalessfa.domain.model.PromotionSummary
 import com.tinhcd.myesalessfa.domain.model.PricedUnit
 import com.tinhcd.myesalessfa.domain.model.ProductSort
+import com.tinhcd.myesalessfa.domain.model.PromotionChoice
+import com.tinhcd.myesalessfa.domain.model.PromotionSummary
 import com.tinhcd.myesalessfa.domain.model.ShipAddress
 import com.tinhcd.myesalessfa.domain.model.browse
 import com.tinhcd.myesalessfa.domain.model.categoryNames
 import com.tinhcd.myesalessfa.domain.model.toCartLines
-import com.tinhcd.myesalessfa.domain.repository.OrderRepository
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
 import com.tinhcd.myesalessfa.domain.repository.CustomerRepository
-import com.tinhcd.myesalessfa.domain.model.CustomerInfo
+import com.tinhcd.myesalessfa.domain.repository.OrderRepository
 import com.tinhcd.myesalessfa.domain.repository.SiteStockRepository
 import com.tinhcd.myesalessfa.domain.usecase.GetOrderSuggestionsUseCase
 import com.tinhcd.myesalessfa.domain.usecase.GetVisitCatalogueUseCase
@@ -724,6 +724,7 @@ class TakeOrderViewModel @Inject constructor(
      * goods. Nothing is recalculated here: the amounts already came from the
      * server, and `submit_order` applies the choice against its own recount.
      */
+
     /**
      * Applies a discount by hand, or takes it back off.
      *
@@ -765,7 +766,6 @@ class TakeOrderViewModel @Inject constructor(
     }
 
     fun onPromotionChoice(choice: PromotionChoice) = _state.update {
-
         it.copy(order = it.order.copy(promotions = it.order.promotions.withChoice(choice)))
     }
 

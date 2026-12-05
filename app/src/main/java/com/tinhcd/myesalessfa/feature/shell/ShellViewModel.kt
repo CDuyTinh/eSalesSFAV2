@@ -1,11 +1,10 @@
 package com.tinhcd.myesalessfa.feature.shell
 
-import com.tinhcd.myesalessfa.domain.repository.ReferenceDataSync
-import com.tinhcd.myesalessfa.domain.model.AppUpdateNeed
-import com.tinhcd.myesalessfa.BuildConfig
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.BuildConfig
 import com.tinhcd.myesalessfa.domain.model.AppMenu
+import com.tinhcd.myesalessfa.domain.model.AppUpdateNeed
 import com.tinhcd.myesalessfa.domain.model.MenuEntry
 import com.tinhcd.myesalessfa.domain.model.Salesperson
 import com.tinhcd.myesalessfa.domain.model.SessionState
@@ -13,16 +12,17 @@ import com.tinhcd.myesalessfa.domain.model.WorkDay
 import com.tinhcd.myesalessfa.domain.model.WorkDayState
 import com.tinhcd.myesalessfa.domain.repository.AuthRepository
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
+import com.tinhcd.myesalessfa.domain.repository.ReferenceDataSync
 import com.tinhcd.myesalessfa.domain.repository.TimekeepingRepository
 import com.tinhcd.myesalessfa.domain.usecase.GetOpenVisitUseCase
 import com.tinhcd.myesalessfa.domain.usecase.OpenVisit
-import java.time.LocalDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 data class ShellUiState(
@@ -115,8 +115,11 @@ class ShellViewModel @Inject constructor(
         val notice = when (policy.check(BuildConfig.VERSION_CODE)) {
             AppUpdateNeed.REQUIRED -> UpdateNotice(required = true, latestCode = policy.latestCode, note = policy.note, url = policy.url)
             AppUpdateNeed.OPTIONAL ->
-                if (policy.latestCode == postponedUpdate) null
-                else UpdateNotice(required = false, latestCode = policy.latestCode, note = policy.note, url = policy.url)
+                if (policy.latestCode == postponedUpdate) {
+                    null
+                } else {
+                    UpdateNotice(required = false, latestCode = policy.latestCode, note = policy.note, url = policy.url)
+                }
             AppUpdateNeed.NONE -> null
         }
         _state.update { it.copy(update = notice) }

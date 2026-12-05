@@ -1,10 +1,6 @@
 package com.tinhcd.myesalessfa.feature.photo
 
 import android.Manifest
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.R as CoreR
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,9 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import java.io.File
+import com.tinhcd.myesalessfa.core.R as CoreR
 
 /**
  * The camera, behind its permission. Returns what to call to take a picture:

@@ -1,13 +1,7 @@
 package com.tinhcd.myesalessfa.data.repository
 
-import com.tinhcd.myesalessfa.data.local.MenuItemEntity
-import com.tinhcd.myesalessfa.domain.model.AppMenu
-import com.tinhcd.myesalessfa.domain.model.AppUpdatePolicy
-import com.tinhcd.myesalessfa.domain.model.MenuEntry
-import com.tinhcd.myesalessfa.domain.model.MenuKind
-import com.tinhcd.myesalessfa.domain.model.SupportedMenu
-
 import com.tinhcd.myesalessfa.data.local.ConfigDao
+import com.tinhcd.myesalessfa.data.local.MenuItemEntity
 import com.tinhcd.myesalessfa.data.local.ReasonEntity
 import com.tinhcd.myesalessfa.data.local.SalesStepEntity
 import com.tinhcd.myesalessfa.data.local.SettingEntity
@@ -17,23 +11,31 @@ import com.tinhcd.myesalessfa.data.remote.dto.ReasonCodeDto
 import com.tinhcd.myesalessfa.data.remote.dto.SalesStepDto
 import com.tinhcd.myesalessfa.data.remote.dto.SettingDto
 import com.tinhcd.myesalessfa.data.remote.dto.TranslationDto
+import com.tinhcd.myesalessfa.data.remote.dto.activeLanguage
 import com.tinhcd.myesalessfa.data.remote.http.orThrow
+import com.tinhcd.myesalessfa.data.remote.service.BootstrapService
 import com.tinhcd.myesalessfa.domain.DataResult
+import com.tinhcd.myesalessfa.domain.model.AppMenu
+import com.tinhcd.myesalessfa.domain.model.AppUpdatePolicy
 import com.tinhcd.myesalessfa.domain.model.CheckInPolicy
+import com.tinhcd.myesalessfa.domain.model.MenuEntry
+import com.tinhcd.myesalessfa.domain.model.MenuKind
 import com.tinhcd.myesalessfa.domain.model.ReasonCode
-import com.tinhcd.myesalessfa.domain.model.SupportedSteps
 import com.tinhcd.myesalessfa.domain.model.ReasonKind
+import com.tinhcd.myesalessfa.domain.model.SupportedMenu
+import com.tinhcd.myesalessfa.domain.model.SupportedSteps
 import com.tinhcd.myesalessfa.domain.model.WorkDayPolicy
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
-import java.time.LocalTime
-import com.tinhcd.myesalessfa.data.remote.service.BootstrapService
-import com.tinhcd.myesalessfa.data.remote.dto.activeLanguage
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
+import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val json = Json { encodeDefaults = true; explicitNulls = false }
+private val json = Json {
+    encodeDefaults = true
+    explicitNulls = false
+}
 
 /**
  * Settings, reason codes, workflow definition, labels and questionnaires are pulled

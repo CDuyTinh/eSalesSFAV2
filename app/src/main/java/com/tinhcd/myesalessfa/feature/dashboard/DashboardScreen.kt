@@ -2,9 +2,6 @@ package com.tinhcd.myesalessfa.feature.dashboard
 
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.background
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.ui.theme.status
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,12 +43,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.Kpi
 import com.tinhcd.myesalessfa.core.ui.KpiBar
 import com.tinhcd.myesalessfa.core.ui.PercentPill
@@ -60,6 +59,7 @@ import com.tinhcd.myesalessfa.core.ui.StatTile
 import com.tinhcd.myesalessfa.core.ui.TrackScrollJank
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.ChartRange
 import com.tinhcd.myesalessfa.domain.model.DashboardOverview
 import com.tinhcd.myesalessfa.domain.model.MonthFigures
@@ -134,8 +134,11 @@ private fun DashboardContent(
                                 // anything, and a four-digit badge covers the bell.
                                 Badge {
                                     Text(
-                                        if (state.unreadNotifications > 99) "99+"
-                                        else state.unreadNotifications.toString(),
+                                        if (state.unreadNotifications > 99) {
+                                            "99+"
+                                        } else {
+                                            state.unreadNotifications.toString()
+                                        },
                                     )
                                 }
                             }
@@ -419,6 +422,7 @@ private fun KpiBlock(
  * The bar. Rounded at both ends and on the fill, so a month barely started reads
  * as a bead on the track rather than as a rendering fault.
  */
+
 /**
  * The gap to the target, in the direction it actually runs.
  *

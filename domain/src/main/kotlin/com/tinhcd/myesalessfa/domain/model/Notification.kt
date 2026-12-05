@@ -23,7 +23,8 @@ enum class NotificationKind(val wire: String, val viLabel: String) {
     TRADE_RESULT("trade_result", "Đăng ký CT"),
 
     // A task the supervisor assigned, or the ruling on a plan the rep sent up.
-    WORK_PLAN("work_plan", "Công việc");
+    WORK_PLAN("work_plan", "Công việc"),
+    ;
 
     companion object {
         /**

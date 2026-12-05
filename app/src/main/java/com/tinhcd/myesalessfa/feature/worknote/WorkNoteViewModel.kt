@@ -1,10 +1,10 @@
 package com.tinhcd.myesalessfa.feature.worknote
 
-import androidx.lifecycle.ViewModel
-import com.tinhcd.myesalessfa.core.ui.AppStrings
 import androidx.annotation.StringRes
-import com.tinhcd.myesalessfa.R
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.AppError
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.WorkNote

@@ -34,6 +34,7 @@ fun MacrobenchmarkScope.awaitFirstScreen() {
  * earlier stale; so it is looked up again for each fling, and a fling at a list
  * that has just gone is skipped rather than failing the run.
  */
+@Suppress("SwallowedException") // a stale list is expected, and nothing to report
 fun MacrobenchmarkScope.scrollFirstScreen() {
     for (direction in listOf(Direction.DOWN, Direction.DOWN, Direction.UP)) {
         val list = device.findObject(By.scrollable(true)) ?: return

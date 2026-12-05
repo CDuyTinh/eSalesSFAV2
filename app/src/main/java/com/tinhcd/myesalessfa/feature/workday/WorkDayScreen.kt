@@ -1,12 +1,7 @@
 package com.tinhcd.myesalessfa.feature.workday
 
-import androidx.compose.foundation.background
-import com.tinhcd.myesalessfa.R
-import com.tinhcd.myesalessfa.core.R as CoreR
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
-import androidx.compose.ui.res.stringResource
 import android.Manifest
-import com.tinhcd.myesalessfa.core.ui.theme.status
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,19 +38,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import com.tinhcd.myesalessfa.core.ui.ButtonPair
-import com.tinhcd.myesalessfa.core.ui.HeaderShape
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
-import com.tinhcd.myesalessfa.core.ui.SkeletonList
+import com.tinhcd.myesalessfa.core.ui.HeaderShape
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
+import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.Branch
 import com.tinhcd.myesalessfa.domain.model.CheckInGate
 import com.tinhcd.myesalessfa.domain.model.ReasonCode
@@ -72,6 +71,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
+import com.tinhcd.myesalessfa.core.R as CoreR
 
 /**
  * The depot: where the selling day is opened and where it is closed.

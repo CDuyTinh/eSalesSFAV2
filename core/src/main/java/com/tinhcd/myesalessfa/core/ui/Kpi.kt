@@ -1,9 +1,6 @@
 package com.tinhcd.myesalessfa.core.ui
 
-import java.util.Locale
 import androidx.compose.foundation.background
-import com.tinhcd.myesalessfa.core.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,10 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tinhcd.myesalessfa.core.R
+import java.util.Locale
 
 /**
  * The figures language, shared by the Overview tab and the reports.
@@ -176,7 +176,11 @@ fun compactMoney(
 
 private fun trimZero(value: Double, english: Boolean = false): String {
     val rounded = Math.round(value * 10) / 10.0
-    return if (rounded == Math.floor(rounded)) rounded.toLong().toString()
-    else if (english) rounded.toString()
-    else rounded.toString().replace('.', ',')
+    return if (rounded == Math.floor(rounded)) {
+        rounded.toLong().toString()
+    } else if (english) {
+        rounded.toString()
+    } else {
+        rounded.toString().replace('.', ',')
+    }
 }

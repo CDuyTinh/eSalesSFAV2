@@ -4,6 +4,7 @@ import com.tinhcd.myesalessfa.data.remote.dto.OrderLinePayload
 import com.tinhcd.myesalessfa.data.remote.dto.OrderPayload
 import com.tinhcd.myesalessfa.data.remote.dto.StockCountPayload
 import com.tinhcd.myesalessfa.data.remote.http.PostgrestException
+import com.tinhcd.myesalessfa.data.remote.http.orThrow
 import com.tinhcd.myesalessfa.data.remote.service.BootstrapService
 import com.tinhcd.myesalessfa.data.remote.service.CatalogueService
 import com.tinhcd.myesalessfa.data.remote.service.OrderService
@@ -11,7 +12,6 @@ import com.tinhcd.myesalessfa.data.remote.service.RouteService
 import com.tinhcd.myesalessfa.data.remote.service.StockService
 import com.tinhcd.myesalessfa.data.remote.service.VisitService
 import com.tinhcd.myesalessfa.data.remote.service.WorkflowService
-import com.tinhcd.myesalessfa.data.remote.http.orThrow
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -52,7 +52,11 @@ class FunctionServicesTest {
     fun setUp() {
         server = MockWebServer()
         server.start()
-        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
+        val json = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+            explicitNulls = false
+        }
         val retrofit = Retrofit.Builder()
             .baseUrl(server.url("/functions/v1/"))
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))

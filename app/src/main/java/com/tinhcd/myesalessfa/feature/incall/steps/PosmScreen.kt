@@ -1,12 +1,6 @@
 package com.tinhcd.myesalessfa.feature.incall.steps
 
 import android.Manifest
-import com.tinhcd.myesalessfa.feature.common.label
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.R as CoreR
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
-import com.tinhcd.myesalessfa.core.ui.theme.status
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,14 +55,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import com.tinhcd.myesalessfa.core.ui.ButtonPair
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.DraftPosmCheck
 import com.tinhcd.myesalessfa.domain.model.DraftPosmMovement
 import com.tinhcd.myesalessfa.domain.model.DraftPosmRegistration
@@ -78,7 +76,9 @@ import com.tinhcd.myesalessfa.domain.model.PosmMovementKind
 import com.tinhcd.myesalessfa.domain.model.PosmPhoto
 import com.tinhcd.myesalessfa.domain.model.PosmRegistration
 import com.tinhcd.myesalessfa.domain.model.PosmRegistrationLine
+import com.tinhcd.myesalessfa.feature.common.label
 import java.io.File
+import com.tinhcd.myesalessfa.core.R as CoreR
 
 /**
  * Kiểm tra POSM.

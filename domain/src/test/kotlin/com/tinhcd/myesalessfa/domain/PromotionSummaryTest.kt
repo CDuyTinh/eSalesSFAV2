@@ -1,9 +1,9 @@
 package com.tinhcd.myesalessfa.domain
 
 import com.tinhcd.myesalessfa.domain.model.AppliedManualPromotion
-import com.tinhcd.myesalessfa.domain.model.EarnedPromotion
 import com.tinhcd.myesalessfa.domain.model.DisplayRewardDue
 import com.tinhcd.myesalessfa.domain.model.DisplayRewardType
+import com.tinhcd.myesalessfa.domain.model.EarnedPromotion
 import com.tinhcd.myesalessfa.domain.model.LevelCapCut
 import com.tinhcd.myesalessfa.domain.model.ManualPromotion
 import com.tinhcd.myesalessfa.domain.model.ManualPromotionItem
@@ -260,7 +260,8 @@ class PromotionSummaryTest {
         assertFalse(cut.fullyCut)
         assertTrue(cut.copy(grantedLots = 0).fullyCut)
         // A percentage paid down to part of its amount still pays.
-        val pct = LevelCapCut("s2", "b1", "CK", "Từ 2tr", requestedAmount = 60_000, grantedAmount = 25_000, outOfBudget = true)
+        val pct =
+            LevelCapCut("s2", "b1", "CK", "Từ 2tr", requestedAmount = 60_000, grantedAmount = 25_000, outOfBudget = true)
         assertFalse(pct.fullyCut)
         assertTrue(pct.copy(grantedAmount = 0).fullyCut)
     }

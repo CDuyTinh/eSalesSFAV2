@@ -1,8 +1,6 @@
 package com.tinhcd.myesalessfa.core.ui
 
 import androidx.compose.animation.core.LinearEasing
-import com.tinhcd.myesalessfa.core.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -33,10 +31,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tinhcd.myesalessfa.core.R
 
 /*
  * Skeleton screens: grey blocks in the shape of what is coming, with a light

@@ -1,55 +1,48 @@
 package com.tinhcd.myesalessfa.feature.shell
 
-import com.tinhcd.myesalessfa.core.ui.UpdateDialog
-import com.tinhcd.myesalessfa.core.R as CoreR
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
-import androidx.compose.runtime.rememberUpdatedState
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.BuildConfig
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.ReportDrawn
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
+import androidx.compose.material.icons.automirrored.filled.StickyNote2
 import androidx.compose.material.icons.filled.AddBusiness
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Warehouse
-import androidx.compose.material.icons.automirrored.filled.StickyNote2
-import androidx.compose.material.icons.filled.EventAvailable
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Warehouse
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -67,11 +60,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,22 +75,27 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tinhcd.myesalessfa.core.ui.tileColor
+import com.tinhcd.myesalessfa.BuildConfig
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
 import com.tinhcd.myesalessfa.core.ui.SkeletonDashboard
 import com.tinhcd.myesalessfa.core.ui.TrackJankState
+import com.tinhcd.myesalessfa.core.ui.UpdateDialog
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.tileColor
 import com.tinhcd.myesalessfa.domain.model.MenuEntry
 import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.model.SupportedMenu
+import com.tinhcd.myesalessfa.domain.model.WorkDay
 import com.tinhcd.myesalessfa.domain.model.WorkDayState
 import com.tinhcd.myesalessfa.domain.usecase.OpenVisit
-import com.tinhcd.myesalessfa.feature.incall.StepTiles
-import com.tinhcd.myesalessfa.domain.model.WorkDay
 import com.tinhcd.myesalessfa.feature.dashboard.DashboardScreen
+import com.tinhcd.myesalessfa.feature.incall.StepTiles
 import com.tinhcd.myesalessfa.feature.route.RouteScreen
 import com.tinhcd.myesalessfa.tracking.TrackingService
 import kotlinx.coroutines.launch
+import com.tinhcd.myesalessfa.core.R as CoreR
 
 /**
  * The frame everything after sign-in sits inside: a drawer, a content area, and a
@@ -319,8 +319,9 @@ private fun ShellBottomBar(
                         contentDescription = null,
                         modifier = Modifier.size(22.dp),
                         tint = when {
-                            !tab.implemented -> MaterialTheme.colorScheme.onSurfaceVariant
-                                .copy(alpha = 0.4f)
+                            !tab.implemented ->
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                                    .copy(alpha = 0.4f)
 
                             isSelected -> MaterialTheme.colorScheme.primary
                             else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -691,4 +692,3 @@ private fun NotBuiltDialog(label: String, onDismiss: () -> Unit) {
         },
     )
 }
-

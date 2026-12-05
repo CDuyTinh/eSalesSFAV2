@@ -1,11 +1,7 @@
 package com.tinhcd.myesalessfa.feature.routemap
 
-import android.content.Intent
-import com.tinhcd.myesalessfa.R
-import com.tinhcd.myesalessfa.core.R as CoreR
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
-import androidx.compose.ui.res.stringResource
 import android.Manifest
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,15 +52,18 @@ import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
-import com.google.maps.android.compose.rememberMarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.tinhcd.myesalessfa.core.ui.HeaderShape
+import com.google.maps.android.compose.rememberMarkerState
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
+import com.tinhcd.myesalessfa.core.ui.HeaderShape
 import com.tinhcd.myesalessfa.core.ui.SkeletonMap
 import com.tinhcd.myesalessfa.core.ui.theme.brand
 import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.model.VisitStatus
 import kotlin.math.roundToInt
+import com.tinhcd.myesalessfa.core.R as CoreR
 
 /**
  * Today's stops as pins.
@@ -126,8 +126,9 @@ private fun RouteMapContent(
             points.isEmpty() -> Unit
             // A single pin has no bounds to fit; fitting one would zoom to the
             // maximum and show a rooftop.
-            points.size == 1 -> cameraPositionState.position =
-                CameraPosition.fromLatLngZoom(points.first(), 15f)
+            points.size == 1 ->
+                cameraPositionState.position =
+                    CameraPosition.fromLatLngZoom(points.first(), 15f)
 
             else -> {
                 val bounds = LatLngBounds.builder().apply { points.forEach(::include) }.build()

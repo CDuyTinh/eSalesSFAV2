@@ -7,8 +7,8 @@ import com.tinhcd.myesalessfa.data.remote.dto.CustomerRegistrationRowDto
 import com.tinhcd.myesalessfa.data.remote.dto.NamedRefDto
 import com.tinhcd.myesalessfa.data.remote.dto.NewCustomerDto
 import com.tinhcd.myesalessfa.data.remote.http.orThrow
-import com.tinhcd.myesalessfa.data.remote.storage.PhotoUploader
 import com.tinhcd.myesalessfa.data.remote.service.CustomerRegistrationService
+import com.tinhcd.myesalessfa.data.remote.storage.PhotoUploader
 import com.tinhcd.myesalessfa.data.session.SessionStore
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.CustomerDraft
@@ -19,9 +19,9 @@ import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationDetail
 import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationPhoto
 import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationRow
 import com.tinhcd.myesalessfa.domain.model.GeoPoint
-import com.tinhcd.myesalessfa.domain.model.RegistrationStatus
 import com.tinhcd.myesalessfa.domain.model.NamedRef
 import com.tinhcd.myesalessfa.domain.model.RegisteredCustomer
+import com.tinhcd.myesalessfa.domain.model.RegistrationStatus
 import com.tinhcd.myesalessfa.domain.repository.CustomerRegistrationRepository
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull

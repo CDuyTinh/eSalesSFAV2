@@ -1,10 +1,10 @@
 package com.tinhcd.myesalessfa.feature.routemap
 
 import androidx.lifecycle.ViewModel
-import com.tinhcd.myesalessfa.core.ui.AppStrings
-import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.location.LocationProvider
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.GeoPoint
 import com.tinhcd.myesalessfa.domain.model.RouteStop

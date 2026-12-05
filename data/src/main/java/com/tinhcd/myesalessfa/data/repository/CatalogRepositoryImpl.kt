@@ -200,6 +200,7 @@ class CatalogRepositoryImpl @Inject constructor(
     } catch (e: Exception) {
         DataResult.Failure(e.toAppError())
     }
+
     /**
      * Reads the cached lists and hands the scoping rule to :domain, the same
      * division as pricing: the repository fetches, the domain decides. The rule

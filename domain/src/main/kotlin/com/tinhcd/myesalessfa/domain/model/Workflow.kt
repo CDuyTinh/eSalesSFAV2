@@ -65,6 +65,7 @@ object StepConfig {
      * which it holds in minutes; these are seconds, because a shop conversation is
      * measured in seconds and a minute is a clumsy unit to cap one at.
      */
+
     /**
      * How many characters a lot number has. The legacy hard-codes eight
      * (`input_lot_num_then_eght`); a market whose lots are ten is a settings

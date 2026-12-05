@@ -20,8 +20,20 @@ class SingleFlightTest {
         val calls = AtomicInteger()
         val gate = CompletableDeferred<Unit>()
 
-        val first = async { flight.run { calls.incrementAndGet(); gate.await(); 7 } }
-        val second = async { flight.run { calls.incrementAndGet(); gate.await(); 7 } }
+        val first = async {
+            flight.run {
+                calls.incrementAndGet()
+                gate.await()
+                7
+            }
+        }
+        val second = async {
+            flight.run {
+                calls.incrementAndGet()
+                gate.await()
+                7
+            }
+        }
 
         advanceUntilIdle()
         gate.complete(Unit)
@@ -52,8 +64,22 @@ class SingleFlightTest {
         val flight = SingleFlight<String>(scope)
         val gate = CompletableDeferred<Unit>()
 
-        val first = async { runCatching { flight.run { gate.await(); error("boom") } } }
-        val second = async { runCatching { flight.run { gate.await(); error("boom") } } }
+        val first = async {
+            runCatching {
+                flight.run {
+                    gate.await()
+                    error("boom")
+                }
+            }
+        }
+        val second = async {
+            runCatching {
+                flight.run {
+                    gate.await()
+                    error("boom")
+                }
+            }
+        }
 
         advanceUntilIdle()
         gate.complete(Unit)

@@ -1,12 +1,6 @@
 package com.tinhcd.myesalessfa.feature.newcustomer
 
 import android.Manifest
-import com.tinhcd.myesalessfa.feature.common.label
-import com.tinhcd.myesalessfa.R
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.R as CoreR
-import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
-import com.tinhcd.myesalessfa.core.ui.theme.status
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -62,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,11 +66,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.tinhcd.myesalessfa.core.ui.HeaderShape
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.permission.rememberPermissionRequest
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
+import com.tinhcd.myesalessfa.core.ui.HeaderShape
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.CustomerDraft
 import com.tinhcd.myesalessfa.domain.model.CustomerPhotoType
 import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationBoard
@@ -83,6 +81,8 @@ import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationDetail
 import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationPhoto
 import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationRow
 import com.tinhcd.myesalessfa.domain.model.RegistrationStatus
+import com.tinhcd.myesalessfa.feature.common.label
+import com.tinhcd.myesalessfa.core.R as CoreR
 
 /**
  * Hồ sơ khách hàng mới.
@@ -438,7 +438,10 @@ private fun DetailPage(
             title = { Text(stringResource(R.string.sfa_81)) },
             text = { Text(stringResource(R.string.sfa_82)) },
             confirmButton = {
-                TextButton(onClick = { confirmingDelete = false; onDelete() }) { Text(stringResource(R.string.sfa_78)) }
+                TextButton(onClick = {
+                    confirmingDelete = false
+                    onDelete()
+                }) { Text(stringResource(R.string.sfa_78)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.sfa_83)) }

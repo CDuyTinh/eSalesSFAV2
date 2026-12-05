@@ -1,15 +1,27 @@
 package com.tinhcd.myesalessfa.feature.route
 
-import androidx.activity.compose.ReportDrawnWhen
 import android.content.Intent
-import com.tinhcd.myesalessfa.R
-import com.tinhcd.myesalessfa.core.ui.SharedKeys
-import com.tinhcd.myesalessfa.core.ui.sharedContainer
-import android.widget.Toast
-import com.tinhcd.myesalessfa.feature.nfc.NfcTagReader
-import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.core.ui.theme.status
 import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,37 +37,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import android.provider.Settings
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.graphics.graphicsLayer
-import kotlinx.coroutines.delay
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -85,41 +69,57 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.ErrorBox
 import com.tinhcd.myesalessfa.core.ui.SearchBox
+import com.tinhcd.myesalessfa.core.ui.SharedKeys
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.TrackScrollJank
+import com.tinhcd.myesalessfa.core.ui.sharedContainer
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.Customer
 import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.model.SyncState
 import com.tinhcd.myesalessfa.domain.model.VisitStatus
+import com.tinhcd.myesalessfa.feature.nfc.NfcTagReader
+import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -1132,17 +1132,18 @@ private fun VisitStatus.chipColor(): Color = when (this) {
 }
 
 @Composable
-private fun VisitStatus.label(): String = stringResource(when (this) {
-    VisitStatus.PLANNED -> R.string.visit_planned
-    VisitStatus.IN_PROGRESS -> R.string.visit_in_progress
-    VisitStatus.COMPLETED -> R.string.visit_completed
-    VisitStatus.NO_ORDER -> R.string.visit_no_order
-    VisitStatus.CLOSED -> R.string.visit_closed
-    // Defensive only: abandonment applies to earlier dates than the one asked for,
-    // and this list is one day's stops, so a stop should never arrive in this state.
-    VisitStatus.ABANDONED -> R.string.visit_abandoned
-})
-
+private fun VisitStatus.label(): String = stringResource(
+    when (this) {
+        VisitStatus.PLANNED -> R.string.visit_planned
+        VisitStatus.IN_PROGRESS -> R.string.visit_in_progress
+        VisitStatus.COMPLETED -> R.string.visit_completed
+        VisitStatus.NO_ORDER -> R.string.visit_no_order
+        VisitStatus.CLOSED -> R.string.visit_closed
+        // Defensive only: abandonment applies to earlier dates than the one asked for,
+        // and this list is one day's stops, so a stop should never arrive in this state.
+        VisitStatus.ABANDONED -> R.string.visit_abandoned
+    },
+)
 
 /** Wall-clock time, which is what a rep compares against their own watch. */
 private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")

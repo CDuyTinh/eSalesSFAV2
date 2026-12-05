@@ -87,6 +87,7 @@ object SupportedMenu {
     const val SALES_FOCUS = "SALES_FOCUS"
     const val SITE = "SITE"
     const val WORKING_NOTE = "WORKING_NOTE"
+
     /**
      * Two codes, one screen. The legacy keeps "việc của tôi" and "kế hoạch làm
      * việc" apart because they read two tables; here they are the same rows

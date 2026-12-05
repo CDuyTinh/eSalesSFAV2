@@ -1,10 +1,10 @@
 package com.tinhcd.myesalessfa.feature.customer
 
 import androidx.lifecycle.SavedStateHandle
-import com.tinhcd.myesalessfa.core.ui.AppStrings
-import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.DisplayProgram
 import com.tinhcd.myesalessfa.domain.model.DisplayProgramOffer

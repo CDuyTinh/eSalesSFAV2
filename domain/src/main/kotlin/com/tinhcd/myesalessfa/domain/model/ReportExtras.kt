@@ -33,7 +33,8 @@ data class ReportWindow(
 enum class OrderReportStatus(val wire: String, val viLabel: String) {
     NEW("new", "Chờ xử lý"),
     CONFIRMED("confirmed", "Đã xác nhận"),
-    CANCELLED("cancelled", "Đã hủy");
+    CANCELLED("cancelled", "Đã hủy"),
+    ;
 
     companion object {
         fun fromWire(value: String): OrderReportStatus =
@@ -114,7 +115,8 @@ data class SkuReport(
 
 enum class TradeReportKind(val wire: String, val viLabel: String) {
     DISPLAY("display", "Trưng bày"),
-    LOYALTY("loyalty", "Tích lũy");
+    LOYALTY("loyalty", "Tích lũy"),
+    ;
 
     companion object {
         fun fromWire(value: String): TradeReportKind =

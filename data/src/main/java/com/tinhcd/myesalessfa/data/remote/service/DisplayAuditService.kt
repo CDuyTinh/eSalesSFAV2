@@ -2,8 +2,8 @@ package com.tinhcd.myesalessfa.data.remote.service
 
 import com.tinhcd.myesalessfa.data.remote.dto.DisplayAuditPayload
 import com.tinhcd.myesalessfa.data.remote.dto.DisplayOpenDto
-import com.tinhcd.myesalessfa.data.remote.dto.DisplayRegistrationPayload
 import com.tinhcd.myesalessfa.data.remote.dto.DisplayProgramsDto
+import com.tinhcd.myesalessfa.data.remote.dto.DisplayRegistrationPayload
 import com.tinhcd.myesalessfa.data.remote.dto.WriteAckDto
 import retrofit2.Response
 import retrofit2.http.Body

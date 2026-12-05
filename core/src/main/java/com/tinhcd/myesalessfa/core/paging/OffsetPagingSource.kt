@@ -20,6 +20,9 @@ class OffsetPagingSource<T : Any>(
     private val fetch: suspend (offset: Int, limit: Int) -> List<T>,
 ) : PagingSource<Int, T>() {
 
+    // Any failure becomes LoadResult.Error for Paging to show; cancellation is
+    // rethrown first, so catching Exception here swallows nothing it should not.
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, T> {
         val offset = params.key ?: 0
         return try {

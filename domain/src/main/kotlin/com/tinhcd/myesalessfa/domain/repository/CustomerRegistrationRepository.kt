@@ -6,9 +6,9 @@ import com.tinhcd.myesalessfa.domain.model.CustomerOptions
 import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationBoard
 import com.tinhcd.myesalessfa.domain.model.CustomerRegistrationDetail
 import com.tinhcd.myesalessfa.domain.model.GeoPoint
-import com.tinhcd.myesalessfa.domain.model.RegistrationStatus
 import com.tinhcd.myesalessfa.domain.model.NamedRef
 import com.tinhcd.myesalessfa.domain.model.RegisteredCustomer
+import com.tinhcd.myesalessfa.domain.model.RegistrationStatus
 
 /** Registering an outlet the rep met in the field. */
 interface CustomerRegistrationRepository {

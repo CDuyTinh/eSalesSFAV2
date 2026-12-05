@@ -2,26 +2,26 @@ package com.tinhcd.myesalessfa.data.repository
 
 import com.tinhcd.myesalessfa.data.remote.dto.CartItemDto
 import com.tinhcd.myesalessfa.data.remote.dto.CartPayload
+import com.tinhcd.myesalessfa.data.remote.dto.OrderDisplayRewardPayload
 import com.tinhcd.myesalessfa.data.remote.dto.OrderLinePayload
 import com.tinhcd.myesalessfa.data.remote.dto.OrderManualPromotionPayload
 import com.tinhcd.myesalessfa.data.remote.dto.OrderPayload
 import com.tinhcd.myesalessfa.data.remote.dto.OrderPromotionChoicePayload
-import com.tinhcd.myesalessfa.data.remote.dto.OrderDisplayRewardPayload
 import com.tinhcd.myesalessfa.data.remote.dto.PromotionsLineDto
 import com.tinhcd.myesalessfa.data.remote.dto.PromotionsRequest
 import com.tinhcd.myesalessfa.data.remote.http.orThrow
 import com.tinhcd.myesalessfa.data.remote.service.OrderService
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.CartLine
+import com.tinhcd.myesalessfa.domain.model.DisplayRewardDue
+import com.tinhcd.myesalessfa.domain.model.DisplayRewardType
 import com.tinhcd.myesalessfa.domain.model.DraftOrder
 import com.tinhcd.myesalessfa.domain.model.EarnedPromotion
+import com.tinhcd.myesalessfa.domain.model.LevelCapCut
 import com.tinhcd.myesalessfa.domain.model.ManualPromotion
 import com.tinhcd.myesalessfa.domain.model.ManualPromotionItem
 import com.tinhcd.myesalessfa.domain.model.ManualPromotionType
 import com.tinhcd.myesalessfa.domain.model.OutOfBudgetPromotion
-import com.tinhcd.myesalessfa.domain.model.LevelCapCut
-import com.tinhcd.myesalessfa.domain.model.DisplayRewardDue
-import com.tinhcd.myesalessfa.domain.model.DisplayRewardType
 import com.tinhcd.myesalessfa.domain.model.PromotionGift
 import com.tinhcd.myesalessfa.domain.model.PromotionReward
 import com.tinhcd.myesalessfa.domain.model.PromotionScope
@@ -157,35 +157,35 @@ class OrderRepositoryImpl @Inject constructor(
             PromotionSummary(
                 orderAmount = body.orderAmount,
                 earned = body.earned.map { e ->
-                EarnedPromotion(
-                    sequenceId = e.sequenceId,
-                    programCode = e.programCode,
-                    programName = e.programName,
-                    sequenceName = e.sequenceName,
-                    scope = PromotionScope.fromWire(e.scope),
-                    reward = PromotionReward.fromWire(e.reward),
-                    breakId = e.breakId,
-                    breakName = e.breakName,
-                    portion = e.portion,
-                    discountAmount = e.discountAmount,
-                    percent = e.percent,
-                    needsChoice = e.needsChoice,
-                    proposalId = e.proposalId,
-                    proposalName = e.proposalName,
-                    proposalDescr = e.proposalDescr,
-                    isDefault = e.isDefault,
-                    gifts = e.freeItems.map { g ->
-                        PromotionGift(
-                            productId = g.productId,
-                            productCode = g.productCode,
-                            productName = g.productName,
-                            uomCode = g.uomCode,
-                            uomName = g.uomName.ifBlank { g.uomCode },
-                            qty = g.qty,
-                            availableQty = g.availableQty,
-                            chosen = g.chosen,
-                        )
-                    },
+                    EarnedPromotion(
+                        sequenceId = e.sequenceId,
+                        programCode = e.programCode,
+                        programName = e.programName,
+                        sequenceName = e.sequenceName,
+                        scope = PromotionScope.fromWire(e.scope),
+                        reward = PromotionReward.fromWire(e.reward),
+                        breakId = e.breakId,
+                        breakName = e.breakName,
+                        portion = e.portion,
+                        discountAmount = e.discountAmount,
+                        percent = e.percent,
+                        needsChoice = e.needsChoice,
+                        proposalId = e.proposalId,
+                        proposalName = e.proposalName,
+                        proposalDescr = e.proposalDescr,
+                        isDefault = e.isDefault,
+                        gifts = e.freeItems.map { g ->
+                            PromotionGift(
+                                productId = g.productId,
+                                productCode = g.productCode,
+                                productName = g.productName,
+                                uomCode = g.uomCode,
+                                uomName = g.uomName.ifBlank { g.uomCode },
+                                qty = g.qty,
+                                availableQty = g.availableQty,
+                                chosen = g.chosen,
+                            )
+                        },
                     )
                 },
                 outOfBudget = body.outOfBudget.map { o ->

@@ -1,7 +1,7 @@
 package com.tinhcd.myesalessfa.data.remote.service
 
-import com.tinhcd.myesalessfa.data.remote.dto.WorkPlanBoardDto
 import com.tinhcd.myesalessfa.data.remote.dto.PlannableCustomersDto
+import com.tinhcd.myesalessfa.data.remote.dto.WorkPlanBoardDto
 import com.tinhcd.myesalessfa.data.remote.dto.WorkPlanCommandPayload
 import com.tinhcd.myesalessfa.data.remote.dto.WorkPlanDetailDto
 import com.tinhcd.myesalessfa.data.remote.dto.WorkPlanWriteAckDto

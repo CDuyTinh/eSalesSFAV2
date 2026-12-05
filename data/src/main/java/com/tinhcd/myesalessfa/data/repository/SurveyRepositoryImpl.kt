@@ -22,7 +22,11 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
+private val json = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+    explicitNulls = false
+}
 
 /**
  * One endpoint for every questionnaire step: the payload's form id selects which

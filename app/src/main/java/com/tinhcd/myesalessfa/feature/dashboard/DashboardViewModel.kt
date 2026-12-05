@@ -1,9 +1,9 @@
 package com.tinhcd.myesalessfa.feature.dashboard
 
 import androidx.lifecycle.ViewModel
-import com.tinhcd.myesalessfa.core.ui.AppStrings
-import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.ChartRange
 import com.tinhcd.myesalessfa.domain.model.DashboardOverview

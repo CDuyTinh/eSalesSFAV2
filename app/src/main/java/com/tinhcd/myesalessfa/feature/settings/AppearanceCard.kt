@@ -20,12 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
-import com.tinhcd.myesalessfa.R
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.theme.ThemeMode
 import com.tinhcd.myesalessfa.core.ui.theme.ThemeSettings
 import dagger.hilt.android.lifecycle.HiltViewModel

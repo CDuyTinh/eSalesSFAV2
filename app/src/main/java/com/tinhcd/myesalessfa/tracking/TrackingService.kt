@@ -14,18 +14,18 @@ import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.tinhcd.myesalessfa.R
-import com.tinhcd.myesalessfa.core.ui.AppStrings
-import com.tinhcd.myesalessfa.progress.TodayProgress
-import com.tinhcd.myesalessfa.progress.dayNotification
 import com.tinhcd.myesalessfa.core.location.LocationProvider
+import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.model.TracePoint
 import com.tinhcd.myesalessfa.domain.repository.LocationTraceRepository
+import com.tinhcd.myesalessfa.progress.TodayProgress
+import com.tinhcd.myesalessfa.progress.dayNotification
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -48,8 +48,11 @@ import javax.inject.Inject
 class TrackingService : Service() {
 
     @Inject lateinit var location: LocationProvider
+
     @Inject lateinit var trace: LocationTraceRepository
+
     @Inject lateinit var strings: AppStrings
+
     @Inject lateinit var progress: TodayProgress
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

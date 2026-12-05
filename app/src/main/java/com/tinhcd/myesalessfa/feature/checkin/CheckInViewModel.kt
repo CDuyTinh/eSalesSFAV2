@@ -1,14 +1,14 @@
 package com.tinhcd.myesalessfa.feature.checkin
 
-import com.tinhcd.myesalessfa.core.photo.PhotoStore
-import com.tinhcd.myesalessfa.core.ui.AppStrings
-import com.tinhcd.myesalessfa.core.ui.uiText
-import com.tinhcd.myesalessfa.core.ui.UiText
-import com.tinhcd.myesalessfa.R
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.location.LocationProvider
+import com.tinhcd.myesalessfa.core.photo.PhotoStore
+import com.tinhcd.myesalessfa.core.ui.AppStrings
+import com.tinhcd.myesalessfa.core.ui.UiText
+import com.tinhcd.myesalessfa.core.ui.uiText
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.CheckInGate
 import com.tinhcd.myesalessfa.domain.model.CheckInPolicy
@@ -21,9 +21,9 @@ import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.repository.CheckInRepository
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
 import com.tinhcd.myesalessfa.domain.repository.NfcTagRepository
-import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
 import com.tinhcd.myesalessfa.domain.repository.RouteRepository
 import com.tinhcd.myesalessfa.domain.usecase.EvaluateCheckInUseCase
+import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -326,6 +326,5 @@ class CheckInViewModel @Inject constructor(
         }
     }
 }
-
 
 private val stampTime = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")

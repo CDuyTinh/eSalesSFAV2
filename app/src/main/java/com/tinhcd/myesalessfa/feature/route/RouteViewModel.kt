@@ -1,12 +1,13 @@
 package com.tinhcd.myesalessfa.feature.route
 
-import androidx.lifecycle.ViewModel
-import com.tinhcd.myesalessfa.core.ui.uiText
-import com.tinhcd.myesalessfa.core.ui.UiText
-import com.tinhcd.myesalessfa.R
 import androidx.annotation.StringRes
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tinhcd.myesalessfa.R
+import com.tinhcd.myesalessfa.core.ui.UiText
+import com.tinhcd.myesalessfa.core.ui.uiText
 import com.tinhcd.myesalessfa.domain.DataResult
+import com.tinhcd.myesalessfa.domain.foldForSearch
 import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.model.Salesperson
 import com.tinhcd.myesalessfa.domain.model.SessionState
@@ -15,16 +16,15 @@ import com.tinhcd.myesalessfa.domain.model.VisitStatus
 import com.tinhcd.myesalessfa.domain.repository.AuthRepository
 import com.tinhcd.myesalessfa.domain.repository.CheckInRepository
 import com.tinhcd.myesalessfa.domain.repository.NfcTagRepository
-import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
 import com.tinhcd.myesalessfa.domain.repository.ReferenceDataSync
 import com.tinhcd.myesalessfa.domain.usecase.GetTodayRouteUseCase
+import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import com.tinhcd.myesalessfa.domain.foldForSearch
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -199,7 +199,6 @@ class RouteViewModel @Inject constructor(
             load()
         }
     }
-
 
     /**
      * A shop's tag tapped on the route list: straight into that stop, the way

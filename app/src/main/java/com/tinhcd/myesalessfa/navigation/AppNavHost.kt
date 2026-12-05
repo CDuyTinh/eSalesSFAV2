@@ -1,7 +1,5 @@
 package com.tinhcd.myesalessfa.navigation
 
-import com.tinhcd.myesalessfa.push.FollowPushRoute
-import com.tinhcd.myesalessfa.feature.promotion.PromotionCatalogueScreen
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,21 +8,21 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import com.tinhcd.myesalessfa.core.ui.LocalNavAnimatedScope
-import com.tinhcd.myesalessfa.core.ui.LocalSharedTransitionScope
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.tinhcd.myesalessfa.core.ui.TrackJankState
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.tinhcd.myesalessfa.core.ui.LocalNavAnimatedScope
+import com.tinhcd.myesalessfa.core.ui.LocalSharedTransitionScope
+import com.tinhcd.myesalessfa.core.ui.TrackJankState
 import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.model.SupportedMenu
 import com.tinhcd.myesalessfa.domain.model.SupportedSteps
@@ -35,29 +33,31 @@ import com.tinhcd.myesalessfa.feature.checkin.CheckInScreen
 import com.tinhcd.myesalessfa.feature.customer.CustomerHubScreen
 import com.tinhcd.myesalessfa.feature.dailytarget.DailyTargetScreen
 import com.tinhcd.myesalessfa.feature.focus.FocusProductsScreen
-import com.tinhcd.myesalessfa.feature.leave.LeaveScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.DisplayAuditScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.FeedbackScreen
-import com.tinhcd.myesalessfa.feature.incall.steps.NoteStepScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.MarketInfoScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.NearExpiryScreen
+import com.tinhcd.myesalessfa.feature.incall.steps.NoteStepScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.PosmScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.StockCountScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.SurveyScreen
 import com.tinhcd.myesalessfa.feature.incall.steps.TakeOrderScreen
+import com.tinhcd.myesalessfa.feature.leave.LeaveScreen
+import com.tinhcd.myesalessfa.feature.newcustomer.CustomerDossierScreen
 import com.tinhcd.myesalessfa.feature.newcustomer.NewCustomerScreen
+import com.tinhcd.myesalessfa.feature.notification.NotificationScreen
+import com.tinhcd.myesalessfa.feature.promotion.PromotionCatalogueScreen
 import com.tinhcd.myesalessfa.feature.receivables.ReceivablesScreen
-import com.tinhcd.myesalessfa.feature.routemap.RouteMapScreen
 import com.tinhcd.myesalessfa.feature.reports.ReportsMenuScreen
-import com.tinhcd.myesalessfa.feature.traderegis.TradeRegisScreen
 import com.tinhcd.myesalessfa.feature.reports.ReportsScreen
+import com.tinhcd.myesalessfa.feature.routemap.RouteMapScreen
 import com.tinhcd.myesalessfa.feature.shell.MainShell
 import com.tinhcd.myesalessfa.feature.sitestock.SiteStockScreen
+import com.tinhcd.myesalessfa.feature.traderegis.TradeRegisScreen
 import com.tinhcd.myesalessfa.feature.workday.WorkDayScreen
-import com.tinhcd.myesalessfa.feature.newcustomer.CustomerDossierScreen
-import com.tinhcd.myesalessfa.feature.notification.NotificationScreen
 import com.tinhcd.myesalessfa.feature.worknote.WorkNoteScreen
 import com.tinhcd.myesalessfa.feature.workplan.WorkPlanScreen
+import com.tinhcd.myesalessfa.push.FollowPushRoute
 
 object Routes {
     const val LOGIN = "login"
@@ -77,6 +77,7 @@ object Routes {
 
     /** Đăng ký chương trình — signing outlets up outside a visit. */
     const val TRADE_REGIS = "traderegis"
+
     /** The menu of report types. */
     const val REPORTS = "reports"
 
@@ -172,7 +173,6 @@ fun AppNavHost(
                 popEnterTransition = { slideInHorizontally(tween(NAV_MS)) { -it / 10 } + fadeIn(tween(NAV_MS)) },
                 popExitTransition = { slideOutHorizontally(tween(NAV_MS)) { it / 4 } + fadeOut(tween(NAV_MS)) },
             ) {
-
                 composable(Routes.LOGIN) {
                     LoginScreen(
                         onSignedIn = {
@@ -482,6 +482,7 @@ private fun NavGraphBuilder.sharedComposable(
  * the work list, not the check-in form again. Shared by the route list and the
  * map so the two cannot come to different conclusions about the same stop.
  */
+
 /**
  * The action chip on a stop: start the visit, or step back into one already open.
  *
