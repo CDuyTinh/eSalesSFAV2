@@ -62,11 +62,7 @@ fun UpdateDialog(
         dismissButton = if (required) {
             null
         } else {
-            (
-                {
-                    TextButton(onClick = onLater) { Text(stringResource(R.string.permission_later)) }
-                }
-                )
+            { TextButton(onClick = onLater) { Text(stringResource(R.string.permission_later)) } }
         },
     )
 }
