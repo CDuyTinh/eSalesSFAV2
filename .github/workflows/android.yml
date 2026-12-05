@@ -53,11 +53,17 @@ jobs:
       # behind a library, a broken keep rule -- fails the push.
       # Kover measures the unit tests as they run and merges the modules into one
       # report; koverVerifyUnit fails the push if coverage drops below its floors.
+      # Once app/src/screenshots holds pictures (screenshots.yml records them),
+      # every @Preview is drawn again and compared with its picture.
       # Teed to a file so a failure can be raised as annotations below.
       - name: Detekt, build, test and lint
         run: |
           set -o pipefail
-          ./gradlew detekt assembleDebug :app:assembleRelease testDebugUnitTest :domain:test koverXmlReportUnit :domain:koverXmlReportUnit koverHtmlReportUnit koverVerifyUnit :app:lintDebug --stacktrace 2>&1 | tee build.log
+          screenshots=""
+          if ls app/src/screenshots/*.png > /dev/null 2>&1; then
+            screenshots=":app:verifyRoborazziDebug"
+          fi
+          ./gradlew detekt assembleDebug :app:assembleRelease testDebugUnitTest $screenshots :domain:test koverXmlReportUnit :domain:koverXmlReportUnit koverHtmlReportUnit koverVerifyUnit :app:lintDebug --stacktrace 2>&1 | tee build.log
 
       # The job log needs a signed-in viewer; annotations do not. The lines that
       # say what broke -- the failing task, the root cause, compiler errors,
@@ -107,4 +113,6 @@ jobs:
             app/build/reports/lint-results-debug.html
             **/build/reports/detekt/
             build/reports/kover/
+            app/build/outputs/roborazzi/
+            app/build/reports/roborazzi/
           retention-days: 14

@@ -1,0 +1,93 @@
+name: Record screenshots
+
+# The pictures the screenshot tests compare against (app/src/screenshots) are
+# drawn here, on Linux: Robolectric's native graphics will not load on a Windows
+# machine with Smart App Control on.
+#
+# Runs by hand after a deliberate change to a screen (Actions > Record
+# screenshots > Run workflow), and by itself on a push to main that touches the
+# screenshot tests while no pictures exist yet. It is the one workflow allowed to
+# write to the repository: it commits the pictures, and nothing else.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/src/test/java/**/screenshots/**'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record-screenshots
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # By hand: always. On a push: only to create the first pictures, never to
+      # overwrite ones a test is meant to compare against.
+      - name: Anything to record?
+        id: need
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! ls app/src/screenshots/*.png > /dev/null 2>&1; then
+            echo "record=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The pictures exist; run this workflow by hand to record them again."
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.need.outputs.record == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.need.outputs.record == 'true'
+
+      # As in android.yml: the real Firebase config if the secret is set, else a
+      # placeholder that compiles.
+      - name: Firebase config
+        if: steps.need.outputs.record == 'true'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          else
+            cp .github/ci/google-services.json app/google-services.json
+          fi
+
+      - name: Record
+        if: steps.need.outputs.record == 'true'
+        run: ./gradlew :app:recordRoborazziDebug --stacktrace
+
+      # A commit pushed with the workflow's own token starts no other workflow.
+      - name: Commit the pictures
+        if: steps.need.outputs.record == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/screenshots
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "Record screenshots" -m "Drawn by the Record screenshots workflow, run ${{ github.run_id }}."
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Pictures
+        if: steps.need.outputs.record == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/src/screenshots/
+          retention-days: 14

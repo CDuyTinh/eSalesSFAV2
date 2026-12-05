@@ -68,6 +68,11 @@ detekt = "2.0.0-alpha.7"
 composeRules = "0.6.10"
 # Test coverage, merged across modules: ./gradlew koverHtmlReportUnit
 kover = "0.9.11"
+# Screenshot tests on Robolectric: every @Preview drawn and compared with the
+# images in app/src/screenshots, which CI records (Windows blocks the native
+# graphics they need).
+roborazzi = "1.81.0"
+composablePreviewScanner = "0.11.1"
 # Long lists (Báo cáo đơn hàng) load a page at a time as the rep scrolls.
 paging = "3.3.6"
 playServicesLocation = "21.4.0"
@@ -169,6 +174,10 @@ androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profi
 androidx-metrics-performance = { group = "androidx.metrics", name = "metrics-performance", version.ref = "metricsPerformance" }
 detekt-ktlint-wrapper = { group = "dev.detekt", name = "detekt-rules-ktlint-wrapper", version.ref = "detekt" }
 compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "composeRules" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
+roborazzi-preview-scanner = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
+composable-preview-scanner = { group = "io.github.sergio-sastre.ComposablePreviewScanner", name = "android", version.ref = "composablePreviewScanner" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
@@ -180,6 +189,7 @@ androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref =
 # (io.nlopez.compose.rules) running inside it. ./gradlew detekt
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }

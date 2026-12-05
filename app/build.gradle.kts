@@ -9,6 +9,14 @@ plugins {
     alias(libs.plugins.google.services)
     // Ships the profile :baselineprofile generates (src/release/generated).
     alias(libs.plugins.baselineprofile)
+    // Screenshot tests: ./gradlew :app:recordRoborazziDebug / :app:verifyRoborazziDebug
+    alias(libs.plugins.roborazzi)
+}
+
+// The reference images live with the code, so a change to a screen shows up in
+// review as a changed picture.
+roborazzi {
+    outputDir.set(file("src/screenshots"))
 }
 
 /** The release signing key, read where the build runs; never in git. */
@@ -151,6 +159,10 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.preview.scanner)
+    testImplementation(libs.composable.preview.scanner)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

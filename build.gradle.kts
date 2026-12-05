@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.roborazzi) apply false
     // Applied here too: the root project holds the report merged from every module.
     alias(libs.plugins.kover)
 }
