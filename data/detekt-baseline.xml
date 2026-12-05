@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>Filename:ClockSkewRetry.kt:package</ID>
+    <ID>Kdoc:BootstrapService.kt:BootstrapService$/**</ID>
+    <ID>LongMethod:CatalogRepositoryImpl.kt:CatalogRepositoryImpl$override suspend fun refresh: DataResult&lt;Unit&gt;</ID>
+    <ID>LongMethod:OrderRepositoryImpl.kt:OrderRepositoryImpl$override suspend fun promotions: DataResult&lt;PromotionSummary&gt;</ID>
+    <ID>LongMethod:PosmRepositoryImpl.kt:PosmRepositoryImpl$override suspend fun load: DataResult&lt;PosmSnapshot&gt;</ID>
+    <ID>LoopWithTooManyJumpStatements:LocationTraceRepositoryImpl.kt:LocationTraceRepositoryImpl$while</ID>
+    <ID>MagicNumber:ClockSkewRetry.kt:ClockSkewRetryInterceptor$400</ID>
+    <ID>MagicNumber:ConfigRepositoryImpl.kt:ConfigRepositoryImpl$0.5</ID>
+    <ID>MagicNumber:LocationTraceRepositoryImpl.kt:LocationTraceRepositoryImpl$30</ID>
+    <ID>MagicNumber:LocationTraceRepositoryImpl.kt:LocationTraceRepositoryImpl$3600</ID>
+    <ID>MagicNumber:NetworkModule.kt:NetworkModule$20</ID>
+    <ID>MagicNumber:NetworkModule.kt:NetworkModule$30</ID>
+    <ID>TooManyFunctions:Database.kt:CatalogDao</ID>
+    <ID>TooManyFunctions:Database.kt:ConfigDao</ID>
+    <ID>TooManyFunctions:NetworkModule.kt:NetworkModule</ID>
+    <ID>TooManyFunctions:RepositoryModule.kt:RepositoryModule</ID>
+  </CurrentIssues>
+</SmellBaseline>

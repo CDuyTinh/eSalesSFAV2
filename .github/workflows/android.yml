@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build, unit tests, lint
+    name: Static analysis, build, unit tests, lint
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -43,16 +43,19 @@ jobs:
             cp .github/ci/google-services.json app/google-services.json
           fi
 
+      # detekt first: static analysis with ktlint's formatting rules and the Compose
+      # rules (config/detekt/detekt.yml). Findings that predate it sit in each
+      # module's detekt-baseline.xml; a new one fails the push.
       # Unit tests include the Compose UI and Room tests, which run on the JVM
       # through Robolectric, so no emulator is needed.
       # The release build runs R8 (signed with the debug key here: the release key
       # is not on CI yet), so what R8 can see at build time -- a class missing
       # behind a library, a broken keep rule -- fails the push.
       # Teed to a file so a failure can be raised as annotations below.
-      - name: Build, test and lint
+      - name: Detekt, build, test and lint
         run: |
           set -o pipefail
-          ./gradlew assembleDebug :app:assembleRelease testDebugUnitTest :domain:test :app:lintDebug --stacktrace 2>&1 | tee build.log
+          ./gradlew detekt assembleDebug :app:assembleRelease testDebugUnitTest :domain:test :app:lintDebug --stacktrace 2>&1 | tee build.log
 
       # The job log needs a signed-in viewer; annotations do not. The lines that
       # say what broke -- the failing task, the root cause, compiler errors,
@@ -64,6 +67,7 @@ jobs:
           # The failing task, the line under "What went wrong", root causes,
           # compiler errors and failed tests; ten at most, each once.
           grep -E -A1 "What went wrong" build.log | grep -v -E "What went wrong|^--$" > why.txt || true
+          # ("e: " starts both a compiler error and a detekt finding.)
           grep -E "^> Task .* FAILED$|^Caused by:|^e: | FAILED$" build.log >> why.txt || true
           awk '!seen[$0]++' why.txt | head -n 10 | while IFS= read -r line; do
             echo "::error::$line"
@@ -85,4 +89,5 @@ jobs:
             **/build/reports/tests/
             **/build/test-results/
             app/build/reports/lint-results-debug.html
+            **/build/reports/detekt/
           retention-days: 14

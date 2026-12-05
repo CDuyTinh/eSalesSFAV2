@@ -1,0 +1,66 @@
+# Only what differs from detekt's defaults (buildUponDefaultConfig = true in the
+# root build.gradle.kts). Each change says why.
+
+complexity:
+  LongMethod:
+    # A screen's composable is long because its layout is; splitting it only to
+    # satisfy a line count scatters one screen across files. Other functions
+    # keep the default limit.
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    # Screens keep their private pieces in the same file, next to their only caller.
+    ignorePrivate: true
+    ignoreAnnotatedFunctions: ['Preview']
+
+naming:
+  FunctionNaming:
+    # Composables are named like types: RouteScreen, not routeScreen.
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # Sizes, weights and durations in a layout are design values, read where they
+    # are used; a constant per padding would hide them.
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+  MaxLineLength:
+    maxLineLength: 140
+  ReturnCount:
+    # An early return for a missing input is a guard, not a branch.
+    excludeGuardClauses: true
+
+ktlint:
+  # The code is formatted the way Android Studio formats Kotlin. These rules
+  # would rewrap it to ktlint's own preferences, line by line, for no gain.
+  ArgumentListWrapping:
+    active: false
+  ClassSignature:
+    active: false
+  FunctionSignature:
+    active: false
+  FunctionLiteral:
+    active: false
+  BinaryExpressionWrapping:
+    active: false
+  BlankLineBetweenWhenConditions:
+    active: false
+  # One line-length rule is enough: style > MaxLineLength above.
+  MaximumLineLength:
+    active: false
+
+Compose:
+  CompositionLocalAllowlist:
+    # Theme colours and the shared-element scopes, provided once at the root.
+    allowedCompositionLocals:
+      - LocalBrandColors
+      - LocalStatusColors
+      - LocalSharedTransitionScope
+      - LocalNavAnimatedScope
+
+exceptions:
+  TooGenericExceptionCaught:
+    # A repository is the boundary where any failure of a request becomes an
+    # AppError the screen can show, so it catches Exception on purpose; the
+    # mapping (toAppError) rethrows cancellation. Elsewhere the rule stands.
+    excludes: ['**/data/repository/**', '**/test/**', '**/androidTest/**']

@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.detekt) apply false
 }
 
 // Every Compose module: the classes declared stable in compose-stability.conf,
@@ -37,8 +38,31 @@ subprojects {
 // stdlib keeps the whole graph inside what the compiler can actually read.
 allprojects {
     configurations.configureEach {
-        resolutionStrategy {
-            force("org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlinStdlib.get()}")
+        // Not detekt's own classpath: it runs its own, newer Kotlin compiler in a
+        // separate worker, and never meets the app's code as compiled classes.
+        if (!name.startsWith("detekt")) {
+            resolutionStrategy {
+                force("org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlinStdlib.get()}")
+            }
         }
+    }
+}
+
+// Static analysis on every module: ./gradlew detekt (add --auto-correct to fix
+// formatting). Rules: detekt's defaults, ktlint's formatting rules and the
+// Compose rules, adjusted in config/detekt/detekt.yml. Findings that predate
+// the tool are listed in each module's detekt-baseline.xml, so the build fails
+// on new ones only.
+subprojects {
+    apply(plugin = "dev.detekt")
+    extensions.configure<dev.detekt.gradle.extensions.DetektExtension> {
+        buildUponDefaultConfig.set(true)
+        config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+        baseline.set(file("detekt-baseline.xml"))
+        parallel.set(true)
+    }
+    dependencies {
+        "detektPlugins"(rootProject.libs.detekt.ktlint.wrapper)
+        "detektPlugins"(rootProject.libs.compose.rules.detekt)
     }
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComposableParamOrder:Components.kt:@Composable fun ErrorBox</ID>
+    <ID>CyclomaticComplexMethod:PermissionRequest.kt:@Composable fun rememberPermissionRequest: PermissionRequest</ID>
+    <ID>Kdoc:Theme.kt:/**</ID>
+    <ID>MagicNumber:Kpi.kt:1_000</ID>
+    <ID>MagicNumber:Kpi.kt:1_000.0</ID>
+    <ID>MagicNumber:Kpi.kt:1_000_000</ID>
+    <ID>MagicNumber:Kpi.kt:1_000_000.0</ID>
+    <ID>MagicNumber:Kpi.kt:1_000_000_000</ID>
+    <ID>MagicNumber:Kpi.kt:1_000_000_000.0</ID>
+    <ID>MagicNumber:PhotoStore.kt:PhotoStore$120</ID>
+    <ID>MagicNumber:PhotoStore.kt:PhotoStore$180f</ID>
+    <ID>MagicNumber:PhotoStore.kt:PhotoStore$270f</ID>
+    <ID>MagicNumber:PhotoStore.kt:PhotoStore$90f</ID>
+    <ID>MagicNumber:Skeleton.kt:120f</ID>
+    <ID>MagicNumber:Skeleton.kt:400f</ID>
+    <ID>MagicNumber:VoiceRecorder.kt:VoiceRecorder$1000</ID>
+    <ID>MagicNumber:VoiceRecorder.kt:VoiceRecorder$1000L</ID>
+    <ID>MaxLineLength:Skeleton.kt:Column</ID>
+    <ID>ModifierComposed:Skeleton.kt:fun Modifier.shimmer: Modifier</ID>
+    <ID>ParameterNaming:Components.kt:onQueryChanged: (String) -&gt; Unit</ID>
+    <ID>ParameterNaming:PermissionRequest.kt:onDenied: () -&gt; Unit = {}</ID>
+  </CurrentIssues>
+</SmellBaseline>

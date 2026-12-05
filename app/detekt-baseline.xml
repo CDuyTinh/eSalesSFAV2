@@ -1,0 +1,157 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:CustomerDossierViewModel.kt:CustomerDossierViewModel$!saved || target == null || type == null || customerId == null</ID>
+    <ID>ComposableParamOrder:ReportsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun ReportsContent</ID>
+    <ID>CyclomaticComplexMethod:AppNavHost.kt:@Composable fun AppNavHost</ID>
+    <ID>CyclomaticComplexMethod:CheckInScreen.kt:@Composable private fun DistanceRow</ID>
+    <ID>CyclomaticComplexMethod:CustomerHubScreen.kt:@Composable private fun OpenProgramCard</ID>
+    <ID>CyclomaticComplexMethod:DisplayAuditScreen.kt:@Composable fun DisplayAuditScreen</ID>
+    <ID>CyclomaticComplexMethod:DisplayAuditScreen.kt:@Composable private fun AuditForm</ID>
+    <ID>CyclomaticComplexMethod:DualCameraCapture.kt:@Composable private fun CameraStep</ID>
+    <ID>CyclomaticComplexMethod:InCallTab.kt:@Composable private fun StepTile</ID>
+    <ID>CyclomaticComplexMethod:LeaveScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun LeaveFormDialog</ID>
+    <ID>CyclomaticComplexMethod:LoginViewModel.kt:private fun AppError.toMessage: String</ID>
+    <ID>CyclomaticComplexMethod:MainShell.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun MainShell</ID>
+    <ID>CyclomaticComplexMethod:NearExpiryScreen.kt:@Composable fun NearExpiryScreen</ID>
+    <ID>CyclomaticComplexMethod:PosmScreen.kt:@Composable fun PosmScreen</ID>
+    <ID>CyclomaticComplexMethod:PosmScreen.kt:@Composable private fun CheckForm</ID>
+    <ID>CyclomaticComplexMethod:PosmScreen.kt:@Composable private fun MovementForm</ID>
+    <ID>CyclomaticComplexMethod:ReportFilterScreen.kt:@Composable internal fun ReportFilterScreen</ID>
+    <ID>CyclomaticComplexMethod:RouteMapScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun RouteMapContent</ID>
+    <ID>CyclomaticComplexMethod:RouteScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun RouteContent</ID>
+    <ID>CyclomaticComplexMethod:SurveyScreen.kt:@Composable private fun QuestionCard</ID>
+    <ID>CyclomaticComplexMethod:TakeOrderScreen.kt:@Composable fun TakeOrderScreen</ID>
+    <ID>CyclomaticComplexMethod:TakeOrderScreen.kt:@Composable private fun ConfirmPage</ID>
+    <ID>ForEachOnRange:ReportFilterScreen.kt:(1..12).chunked(4)</ID>
+    <ID>Kdoc:AppNavHost.kt:/**</ID>
+    <ID>Kdoc:DashboardScreen.kt:/**</ID>
+    <ID>Kdoc:TakeOrderViewModel.kt:TakeOrderViewModel$/**</ID>
+    <ID>LambdaParameterInRestartableEffect:BarcodeScanner.kt:onClose: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:CheckInScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:DisplayAuditScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:DualCameraCapture.kt:onClose: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:DualCameraCapture.kt:onNoFrontCamera: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:FeedbackScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:FollowPushRoute.kt:destination: (String) -&gt; String?</ID>
+    <ID>LambdaParameterInRestartableEffect:InCallTab.kt:onCheckedOut: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:LoginScreen.kt:onSignedIn: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:MainShell.kt:onSignedOut: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:NearExpiryScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:NoteStepScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:PosmScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:RouteScreen.kt:/** * Head office may have added a tab in the same refresh that brought new * prices, and the shell has to re-read its menu to show it. */ onReferenceDataRefreshed: () -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:RouteScreen.kt:onEntranceShown: () -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:RouteScreen.kt:onOpenStop: (RouteStop) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:StockCountScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:SurveyScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:TakeOrderScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:WorkDayScreen.kt:onDone: () -&gt; Unit</ID>
+    <ID>LongMethod:TakeOrderViewModel.kt:TakeOrderViewModel$fun load</ID>
+    <ID>MagicNumber:CheckInScreen.kt:3</ID>
+    <ID>MagicNumber:DayNotification.kt:36</ID>
+    <ID>MagicNumber:DisplayAuditViewModel.kt:DisplayAuditViewModel$6</ID>
+    <ID>MagicNumber:FeedbackViewModel.kt:FeedbackViewModel$500</ID>
+    <ID>MagicNumber:LanguageCard.kt:LanguageViewModel$4_000</ID>
+    <ID>MagicNumber:MarketInfoViewModel.kt:MarketInfoViewModel$4</ID>
+    <ID>MagicNumber:NearExpiryScreen.kt:4</ID>
+    <ID>MagicNumber:NearExpiryScreen.kt:8</ID>
+    <ID>MagicNumber:NotificationScreen.kt:10</ID>
+    <ID>MagicNumber:NotificationScreen.kt:5</ID>
+    <ID>MagicNumber:NotificationScreen.kt:7</ID>
+    <ID>MagicNumber:NotificationScreen.kt:8</ID>
+    <ID>MagicNumber:PosmViewModel.kt:PosmViewModel$4</ID>
+    <ID>MagicNumber:ReportsMenuScreen.kt:0.8f</ID>
+    <ID>MagicNumber:ReportsScreen.kt:10</ID>
+    <ID>MagicNumber:TakeOrderViewModel.kt:TakeOrderViewModel$1e-9</ID>
+    <ID>MagicNumber:TrackingService.kt:TrackingService$100</ID>
+    <ID>MagicNumber:WorkDayScreen.kt:17</ID>
+    <ID>MagicNumber:WorkDayScreen.kt:2026</ID>
+    <ID>MagicNumber:WorkDayScreen.kt:8</ID>
+    <ID>MagicNumber:WorkPlanScreen.kt:10</ID>
+    <ID>MagicNumber:WorkPlanScreen.kt:11</ID>
+    <ID>MagicNumber:WorkPlanScreen.kt:5</ID>
+    <ID>MagicNumber:WorkPlanViewModel.kt:WorkPlanViewModel$17</ID>
+    <ID>MagicNumber:WorkPlanViewModel.kt:WorkPlanViewModel$8</ID>
+    <ID>MatchingDeclarationName:AppNavHost.kt:Routes</ID>
+    <ID>MatchingDeclarationName:AppearanceCard.kt:AppearanceViewModel : ViewModel</ID>
+    <ID>MatchingDeclarationName:NfcTagReader.kt:NfcState</ID>
+    <ID>MaxLineLength:CustomerDossierScreen.kt:contentDescription = if (photo == null) stringResource(R.string.photo_take) else stringResource(R.string.photo_retake)</ID>
+    <ID>MaxLineLength:ReportFilterScreen.kt:Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close), tint = MaterialTheme.brand.onHeader)</ID>
+    <ID>MaxLineLength:ReportFilterScreen.kt:presets = listOf(stringResource(R.string.range_this_month) to thisMonth, stringResource(R.string.sfa_180) to thisMonth.minusMonths(1))</ID>
+    <ID>MaxLineLength:ReportsMenuScreen.kt:Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), tint = MaterialTheme.brand.onHeader)</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:DisplayRewardType.GOODS -&gt; stringResource(R.string.order_reward_goods, reward.qtyLeft, reward.uomName.orEmpty(), reward.productName.orEmpty())</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:if (shipTo == null) InfoLine(stringResource(R.string.order_delivery_mode), stringResource(R.string.order_deliver_at_outlet))</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:stringResource(R.string.order_cap_amount, cap.programName, cap.breakName, formatDong(cap.grantedAmount ?: 0), formatDong(cap.requestedAmount ?: 0), cap.reasonsText())</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:stringResource(R.string.order_cap_lots, cap.programName, cap.breakName, cap.grantedLots ?: 0, cap.requestedLots ?: 0, cap.reasonsText())</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:stringResource(R.string.order_conversion, unit.unit.uomName, unit.unit.conversionRate, product.product.baseUomCode.lowercase())</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:stringResource(R.string.order_reward_percent, reward.percent.toBigDecimal().stripTrailingZeros().toPlainString(), formatDong(Math.round(gross * reward.percent / 100)))</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:subtitle = listOfNotNull(stringResource(R.string.order_deliver_at_outlet), state.contact?.address ?: state.customerAddress).joinToString(" · ")</ID>
+    <ID>MaxLineLength:TakeOrderScreen.kt:text = stringResource(R.string.order_shortfall, suggestion.shortfallBaseQty, product.product.baseUomCode.lowercase(), suggestion.parts.describe())</ID>
+    <ID>MaxLineLength:TakeOrderViewModelTest.kt:TakeOrderViewModelTest$product = Product("p1", "NGK001", "Nước ngọt Cola 330ml", "Nước giải khát", "PCS", vatBasisPoints = 1000, barcode = "8930101000017")</ID>
+    <ID>ModifierMissing:AppearanceCard.kt:@Composable fun AppearanceCard</ID>
+    <ID>ModifierMissing:CheckInScreen.kt:@Composable fun CheckInScreen</ID>
+    <ID>ModifierMissing:CustomerHubScreen.kt:@Composable fun CustomerHubScreen</ID>
+    <ID>ModifierMissing:DisplayAuditScreen.kt:@Composable fun DisplayAuditScreen</ID>
+    <ID>ModifierMissing:FeedbackScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedbackScreen</ID>
+    <ID>ModifierMissing:LanguageCard.kt:@Composable fun LanguageCard</ID>
+    <ID>ModifierMissing:MainShell.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun MainShell</ID>
+    <ID>ModifierMissing:NearExpiryScreen.kt:@Composable fun NearExpiryScreen</ID>
+    <ID>ModifierMissing:NoteStepScreen.kt:@Composable fun NoteStepScreen</ID>
+    <ID>ModifierMissing:PosmScreen.kt:@Composable fun PosmScreen</ID>
+    <ID>ModifierMissing:PromotionCatalogueScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PromotionCatalogueScreen</ID>
+    <ID>ModifierMissing:ReportsMenuScreen.kt:@Composable fun ReportsMenuScreen</ID>
+    <ID>ModifierMissing:StockCountScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun StockCountScreen</ID>
+    <ID>ModifierMissing:SurveyScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SurveyScreen</ID>
+    <ID>ModifierMissing:TakeOrderScreen.kt:@Composable fun TakeOrderScreen</ID>
+    <ID>MultipleEmitters:CheckInScreen.kt:@Composable private fun NfcRow</ID>
+    <ID>MultipleEmitters:MarketInfoScreen.kt:@Composable private fun CriterionField</ID>
+    <ID>MultipleEmitters:PromotionCatalogueScreen.kt:@Composable private fun Section</ID>
+    <ID>MultipleEmitters:ReportFilterScreen.kt:@Composable private fun DayFilter</ID>
+    <ID>MultipleEmitters:ReportFilterScreen.kt:@Composable private fun MonthFilter</ID>
+    <ID>MultipleEmitters:ReportFilterScreen.kt:@Composable private fun WindowFilter</ID>
+    <ID>MutableStateAutoboxing:BarcodeScanner.kt:mutableStateOf(0L)</ID>
+    <ID>ParameterNaming:DailyTargetScreen.kt:onAmountChanged: (Long) -&gt; Unit</ID>
+    <ID>ParameterNaming:DailyTargetScreen.kt:onAmountChanged: (String, Long) -&gt; Unit</ID>
+    <ID>ParameterNaming:DashboardScreen.kt:onRangeSelected: (ChartRange) -&gt; Unit</ID>
+    <ID>ParameterNaming:DashboardScreen.kt:onSelected: (ChartRange) -&gt; Unit</ID>
+    <ID>ParameterNaming:DualCameraCapture.kt:onShot: (String) -&gt; Unit</ID>
+    <ID>ParameterNaming:PhotoBlock.kt:onTaken: (saved: Boolean) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReceivablesScreen.kt:onAmountChanged: (Long) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReceivablesScreen.kt:onAmountChanged: (String, Long) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReceivablesScreen.kt:onNoteChanged: (String) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReceivablesScreen.kt:onQueryChanged: (String) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReportsScreen.kt:onCutSelected: (SalesCut) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReportsScreen.kt:onDateChanged: (LocalDate) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReportsScreen.kt:onMonthChanged: (LocalDate) -&gt; Unit</ID>
+    <ID>ParameterNaming:ReportsScreen.kt:onWindowChanged: (ReportWindow) -&gt; Unit</ID>
+    <ID>ParameterNaming:RouteScreen.kt:/** * Head office may have added a tab in the same refresh that brought new * prices, and the shell has to re-read its menu to show it. */ onReferenceDataRefreshed: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:RouteScreen.kt:onEntranceShown: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:RouteScreen.kt:onFilterChanged: (RouteFilter) -&gt; Unit</ID>
+    <ID>ParameterNaming:RouteScreen.kt:onQueryChanged: (String) -&gt; Unit</ID>
+    <ID>ParameterNaming:SiteStockScreen.kt:onQueryChanged: (String) -&gt; Unit</ID>
+    <ID>ParameterNaming:SiteStockScreen.kt:onSelected: (Site) -&gt; Unit</ID>
+    <ID>ParameterNaming:SiteStockScreen.kt:onSiteSelected: (Site) -&gt; Unit</ID>
+    <ID>ParameterNaming:WorkNoteScreen.kt:onFilterChanged: (WorkNoteFilter) -&gt; Unit</ID>
+    <ID>ReturnCount:ReportsScreen.kt:private fun LazyListScope.orderRows</ID>
+    <ID>TooManyFunctions:CustomerDossierViewModel.kt:CustomerDossierViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:DomainLabels.kt:com.tinhcd.myesalessfa.feature.common.DomainLabels.kt</ID>
+    <ID>TooManyFunctions:FeedbackViewModel.kt:FeedbackViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:NearExpiryViewModel.kt:NearExpiryViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:NewCustomerViewModel.kt:NewCustomerViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:PosmViewModel.kt:PosmViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:TakeOrderViewModel.kt:TakeOrderViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:WorkNoteViewModel.kt:WorkNoteViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:WorkPlanViewModel.kt:WorkPlanViewModel : ViewModel</ID>
+    <ID>ViewModelForwarding:MarketInfoScreen.kt:CompetitorSurveyPage( state = state, viewModel = viewModel, onBack = viewModel::onLeaveSurvey, )</ID>
+    <ID>ViewModelForwarding:MarketInfoScreen.kt:CriterionField( draft = draft, pairing = pairing, criterion = criterion, capturing = capturing, viewModel = viewModel, )</ID>
+    <ID>ViewModelForwarding:MarketInfoScreen.kt:PairingCard( draft = draft, pairing = pairing, capturing = state.capturing, viewModel = viewModel, )</ID>
+    <ID>ViewModelForwarding:SurveyScreen.kt:QuestionCard( question = question, survey = survey, viewModel = viewModel, )</ID>
+    <ID>ViewModelForwarding:TakeOrderScreen.kt:BasketPage(state, viewModel)</ID>
+    <ID>ViewModelForwarding:TakeOrderScreen.kt:ConfirmPage(state, viewModel, onDone)</ID>
+    <ID>ViewModelForwarding:TakeOrderScreen.kt:EditLineSheet(state, viewModel)</ID>
+    <ID>ViewModelForwarding:TakeOrderScreen.kt:ProductsHeader(state, viewModel)</ID>
+    <ID>ViewModelForwarding:TakeOrderScreen.kt:ProductsPage(state, viewModel)</ID>
+  </CurrentIssues>
+</SmellBaseline>

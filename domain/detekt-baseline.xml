@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>Filename:Session.kt:package</ID>
+    <ID>Kdoc:Msl.kt:/**</ID>
+    <ID>Kdoc:Order.kt:/**</ID>
+    <ID>Kdoc:OrderSuggestion.kt:/**</ID>
+    <ID>Kdoc:Posm.kt:/**</ID>
+    <ID>Kdoc:Promotion.kt:/**</ID>
+    <ID>Kdoc:Workflow.kt:StepConfig$/**</ID>
+    <ID>MagicNumber:DashboardOverview.kt:MonthFigures.Companion$100</ID>
+    <ID>MagicNumber:FocusProduct.kt:FocusProduct$3</ID>
+    <ID>MagicNumber:Order.kt:10000</ID>
+    <ID>MagicNumber:Order.kt:5000</ID>
+    <ID>MagicNumber:Promotion.kt:PromotionSummary$100</ID>
+    <ID>MatchingDeclarationName:OrderCatalogue.kt:ProductSort</ID>
+    <ID>MatchingDeclarationName:Session.kt:SessionState</ID>
+    <ID>PropertyName:AssembleWorkflowTest.kt:AssembleWorkflowTest$UNRENDERABLE</ID>
+    <ID>StringShouldBeRawString:PasswordRules.kt:PasswordRules$"[^\\p{L}\\p{N}\\s]"</ID>
+    <ID>VariableNaming:AssembleWorkflowTest.kt:AssembleWorkflowTest$/** * A step the server could enable that this build has never heard of. * * Deliberately fictional. These tests used to name a real-but-unbuilt step, and * every time one of those shipped the fixture quietly stopped testing what it * claimed to. Every step in the seed is now implemented, so the only honest way to * test "cannot render" is with an id no release will ever claim. */ private val UNRENDERABLE = "planogram_check"</ID>
+  </CurrentIssues>
+</SmellBaseline>
