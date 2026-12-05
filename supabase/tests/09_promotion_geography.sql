@@ -1,6 +1,14 @@
 -- Khuyến mãi theo địa lý and the promotions warehouse. Uses the seed's order
 -- rule KM-DOC (from 5 million) and KM-CASE (gift NGK002), for KH001 of BR01.
 
+-- The seed's rules and budgets run for a few months at a time; this test is
+-- about targeting, not the calendar, so they run today (rolled back with the rest).
+update discount_sequence
+   set from_date = least(from_date, current_date), to_date = greatest(to_date, current_date + 30)
+ where is_active;
+update discount_budget
+   set from_date = least(from_date, current_date), to_date = greatest(to_date, current_date + 30);
+
 create function pg_temp.has_rule(p_code text) returns boolean language sql as $$
     select exists (
         select 1

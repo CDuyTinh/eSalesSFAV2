@@ -2,6 +2,12 @@
 -- choice. Uses the demo group NGK-T11: the NGK001 10-case gift and the 3 % on
 -- soft drinks, both of which a basket of 20 cases of NGK001 qualifies for.
 
+-- The seed's rules run for a few months at a time; this test is about the
+-- engine, not the calendar, so they run today (rolled back with the rest).
+update discount_sequence
+   set from_date = least(from_date, current_date), to_date = greatest(to_date, current_date + 30)
+ where is_active;
+
 do $$
 declare
     v_cust  uuid;

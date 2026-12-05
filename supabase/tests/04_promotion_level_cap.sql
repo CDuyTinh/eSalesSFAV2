@@ -3,6 +3,12 @@
 -- cut level did not use falls to the level below. Uses the seed's line rule S1
 -- on NGK001 (cases): "Mua 10 thùng" above "Mua 5 thùng" (at most 3 lots).
 
+-- The seed's rules run for a few months at a time; this test is about the
+-- engine, not the calendar, so they run today (rolled back with the rest).
+update discount_sequence
+   set from_date = least(from_date, current_date), to_date = greatest(to_date, current_date + 30)
+ where is_active;
+
 do $$
 declare
     v_cust    uuid;

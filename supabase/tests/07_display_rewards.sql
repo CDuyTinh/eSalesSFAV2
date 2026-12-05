@@ -22,6 +22,11 @@ begin
     order by g.created_at
     limit 1;
     perform pg_temp.check(v_reg.id is not null, 'seed has an approved TB2609 registration');
+    -- The seed's reward window is a month long; this test is about the reward,
+    -- not the calendar, so the window covers today (rolled back with the rest).
+    update display_program
+       set reward_from = least(reward_from, current_date), reward_to = greatest(reward_to, current_date + 30)
+     where id = v_reg.program_id;
     select * into v_level from display_program_level where id = v_reg.level_id;
     -- Paid in money, so the balance arithmetic below is in money too.
     update display_program_level set reward_type = 'amount' where id = v_level.id;
