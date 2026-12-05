@@ -75,7 +75,7 @@ flowchart TB
 | Data | Retrofit 3 + OkHttp 5 + kotlinx.serialization, Room 2.8, Paging 3, supabase-kt (auth) |
 | Device | CameraX, ML Kit barcode scanning, NFC reader mode, Fused Location, foreground service, FCM |
 | Performance | Baseline Profile, Macrobenchmark, ProfileInstaller, JankStats, Compose compiler reports and stability configuration |
-| Tests and quality | JUnit, MockK, Turbine, Robolectric (Compose UI), Room in-memory, MockWebServer, SQL tests; detekt with ktlint and Compose rules |
+| Tests and quality | JUnit, MockK, Turbine, Robolectric (Compose UI), Room in-memory, MockWebServer, SQL tests; detekt with ktlint and Compose rules; Kover |
 | Backend | Supabase: PostgreSQL, RLS, Edge Functions (Deno/TypeScript), Storage, pg_cron |
 
 ## Backend (`supabase/`)
@@ -89,8 +89,9 @@ flowchart TB
 
 - **503 JVM tests**: 416 in `:domain`, 41 in `:data` (DAOs, services against MockWebServer, error mapping), 37 in `:app` (ViewModels, Compose UI on Robolectric), 9 in `:core`.
 - **Static analysis**: detekt on every module, with ktlint's formatting rules and the [Compose rules](https://mrmans0n.github.io/compose-rules/) running inside it ([`config/detekt/detekt.yml`](config/detekt/detekt.yml), each change from the defaults with its reason). The 208 findings that predate it are listed in per-module `detekt-baseline.xml` files; new code must be clean. Its first run turned up a real bug: repositories caught a cancelled request as `Exception` and returned it as a failure, so a cancelled coroutine carried on as if the request had failed instead of stopping. The error mapping now rethrows cancellation ([`ErrorMappingTest`](data/src/test/java/com/tinhcd/myesalessfa/data/repository/ErrorMappingTest.kt)).
+- **Coverage** with Kover, merged across modules on every push: **73% of the business rules** (`:domain`) and 11% of the app as a whole, most of which is Compose UI that unit tests do not draw. CI fails if either drops below its floor (70% and 10%), and prints both on the run ([`build.gradle.kts`](build.gradle.kts); `./gradlew koverHtmlReportUnit` for the report).
 - **SQL tests** run with `bash scripts/run-db-tests.sh` against the linked project, each file in one transaction that is rolled back.
-- **GitHub Actions** runs detekt, builds the debug APK, runs every unit test and Android Lint on each push and pull request, uploads the APK and reports, and turns a failure's root cause into annotations that can be read without signing in ([`.github/workflows/android.yml`](.github/workflows/android.yml)).
+- **GitHub Actions** runs detekt, builds the debug APK, runs every unit test with coverage, and Android Lint on each push and pull request, uploads the APK and reports, and turns a failure's root cause into annotations that can be read without signing in ([`.github/workflows/android.yml`](.github/workflows/android.yml)).
 
 ## Performance
 

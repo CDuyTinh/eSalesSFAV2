@@ -19,6 +19,7 @@ import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.domain.model.Customer
 import com.tinhcd.myesalessfa.domain.model.RouteStop
 import com.tinhcd.myesalessfa.domain.model.VisitStatus
+import com.tinhcd.myesalessfa.testing.NativeGraphicsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -42,7 +43,10 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RouteCardTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val nativeGraphics = NativeGraphicsRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun stop(id: String, status: VisitStatus) = RouteStop(

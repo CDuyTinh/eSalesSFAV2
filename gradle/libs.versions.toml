@@ -66,6 +66,8 @@ metricsPerformance = "1.0.0"
 # Static analysis. compose-rules 0.6.10 is built against detekt 2.0.0-alpha.7.
 detekt = "2.0.0-alpha.7"
 composeRules = "0.6.10"
+# Test coverage, merged across modules: ./gradlew koverHtmlReportUnit
+kover = "0.9.11"
 # Long lists (Báo cáo đơn hàng) load a page at a time as the rep scrolls.
 paging = "3.3.6"
 playServicesLocation = "21.4.0"
@@ -177,6 +179,7 @@ androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref =
 # Static analysis: detekt, with ktlint's formatting rules and the Compose rules
 # (io.nlopez.compose.rules) running inside it. ./gradlew detekt
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }

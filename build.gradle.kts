@@ -11,6 +11,8 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.detekt) apply false
+    // Applied here too: the root project holds the report merged from every module.
+    alias(libs.plugins.kover)
 }
 
 // Every Compose module: the classes declared stable in compose-stability.conf,
@@ -36,13 +38,14 @@ subprojects {
 // newer than 2.3.0. Left alone, transitive dependencies drag kotlin-stdlib up
 // to 2.4.0 and every file that touches `Unit` fails to compile. Pinning the
 // stdlib keeps the whole graph inside what the compiler can actually read.
+val kotlinStdlib = libs.versions.kotlinStdlib.get()
 allprojects {
     configurations.configureEach {
         // Not detekt's own classpath: it runs its own, newer Kotlin compiler in a
         // separate worker, and never meets the app's code as compiled classes.
         if (!name.startsWith("detekt")) {
             resolutionStrategy {
-                force("org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlinStdlib.get()}")
+                force("org.jetbrains.kotlin:kotlin-stdlib:$kotlinStdlib")
             }
         }
     }
@@ -64,5 +67,63 @@ subprojects {
     dependencies {
         "detektPlugins"(rootProject.libs.detekt.ktlint.wrapper)
         "detektPlugins"(rootProject.libs.compose.rules.detekt)
+    }
+}
+
+// Test coverage with Kover, one report for the whole app:
+//   ./gradlew koverHtmlReportUnit     build/reports/kover/htmlUnit/index.html
+//   ./gradlew koverLogUnit            the line coverage, printed
+// "unit" is each Android module's debug unit tests and :domain's JVM tests;
+// release unit tests would run the same tests a second time. :baselineprofile
+// is left out: it holds device journeys, not tests of the app.
+val coveredModules = listOf(":app", ":core", ":data", ":domain")
+dependencies {
+    coveredModules.forEach { kover(project(it)) }
+}
+kover {
+    currentProject {
+        createVariant("unit") {}
+    }
+    reports {
+        filters {
+            excludes {
+                // Generated: Hilt and Dagger, Room's DAO implementations,
+                // resources, build constants, Compose's lambda singletons and
+                // kotlinx.serialization serializers.
+                classes(
+                    "*_Factory", "*_Factory\$*", "*_MembersInjector", "*_Provide*Factory*",
+                    "Hilt_*", "*_HiltModules*", "*_HiltComponents*", "Dagger*", "*_GeneratedInjector",
+                    "hilt_aggregated_deps.*", "dagger.hilt.internal.*",
+                    "*_Impl", "*_Impl\$*",
+                    "*.R", "*.R\$*", "*.BuildConfig",
+                    "*ComposableSingletons*", "*\$\$serializer",
+                )
+                annotatedBy("androidx.compose.ui.tooling.preview.Preview")
+            }
+        }
+        // Floors just under where the numbers stand (2026-12), so coverage can rise
+        // but not slip: the app as a whole, and the business rules on their own
+        // (set in :domain below).
+        verify {
+            rule("Whole app") { minBound(10) }
+        }
+    }
+}
+subprojects {
+    if (path !in coveredModules) return@subprojects
+    apply(plugin = "org.jetbrains.kotlinx.kover")
+    extensions.configure<kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension> {
+        currentProject {
+            createVariant("unit") {
+                if (path == ":domain") add("jvm") else add("debug")
+            }
+        }
+        if (path == ":domain") {
+            reports {
+                verify {
+                    rule("Business rules") { minBound(70) }
+                }
+            }
+        }
     }
 }
