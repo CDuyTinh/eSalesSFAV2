@@ -65,9 +65,35 @@ jobs:
             cp .github/ci/google-services.json app/google-services.json
           fi
 
+      # Teed to a file so a failure can be raised as annotations below.
       - name: Record
         if: steps.need.outputs.record == 'true'
-        run: ./gradlew :app:recordRoborazziDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:recordRoborazziDebug --stacktrace 2>&1 | tee record.log
+
+      # As in android.yml: the job log needs a signed-in viewer, annotations do
+      # not. The failing tests and the root causes, where anyone can read them.
+      - name: Explain a failure
+        if: failure()
+        run: |
+          [ -f record.log ] || exit 0
+          grep -E -A1 "What went wrong" record.log | grep -v -E "What went wrong|^--$" > why.txt || true
+          grep -E "^> Task .* FAILED$|^Caused by:|^e: | FAILED$" record.log >> why.txt || true
+          grep -E -A2 " FAILED$" record.log | grep -E "^ +[a-zA-Z.]+(Exception|Error)" >> why.txt || true
+          awk '!seen[$0]++' why.txt | head -n 20 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          retention-days: 14
 
       # A commit pushed with the workflow's own token starts no other workflow.
       - name: Commit the pictures
