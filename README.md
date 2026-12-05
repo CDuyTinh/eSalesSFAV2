@@ -80,9 +80,9 @@ flowchart TB
 
 ## Backend (`supabase/`)
 
-- **161 migrations**: the schema, RLS policies, RPCs, triggers, scheduled jobs and the demo dataset.
+- **163 migrations**: the schema, RLS policies, RPCs, triggers, scheduled jobs and the demo dataset.
 - **68 Edge Functions**: 56 for this app and 12 (`mgr-*`) for eSales Manager.
-- **11 SQL test files** covering permissions, coverage and report figures, the promotion engine, display rewards, NFC tags and the nightly day closing.
+- **12 SQL test files** covering permissions, coverage and report figures, the promotion engine, display rewards, NFC tags, the nightly day closing, and an English text for every Vietnamese one the server sends.
 - **Scheduled jobs (`pg_cron`)**: route hand-overs taking effect at 00:05, and days left open closed at 00:15 (Vietnam time).
 
 ## Tests and CI
