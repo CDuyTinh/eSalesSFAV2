@@ -72,7 +72,10 @@ kover = "0.9.11"
 # images in app/src/screenshots, which CI records (Windows blocks the native
 # graphics they need).
 roborazzi = "1.81.0"
-composablePreviewScanner = "0.11.1"
+# Must match what the Roborazzi release was built against (its own
+# libs.versions.toml): 0.11 changed ComposablePreview.invoke, and the support
+# library then fails with NoSuchMethodError.
+composablePreviewScanner = "0.9.1"
 # Long lists (Báo cáo đơn hàng) load a page at a time as the rep scrolls.
 paging = "3.3.6"
 playServicesLocation = "21.4.0"
