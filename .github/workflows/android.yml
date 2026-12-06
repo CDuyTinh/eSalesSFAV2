@@ -29,6 +29,15 @@ jobs:
       # Caches the Gradle distribution and dependencies between runs.
       - uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric fetches an Android image per SDK level from Maven Central
+      # while the tests run, outside Gradle's cache; a dropped download fails
+      # every test on that level. Kept between runs instead.
+      - name: Robolectric images
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+
       # The Firebase config is not in git. A repository secret holds the real
       # one; without it the build uses a placeholder, which compiles but cannot
       # receive pushes. local.properties is not needed: the Supabase and Maps

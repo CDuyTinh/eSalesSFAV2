@@ -56,6 +56,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         if: steps.need.outputs.record == 'true'
 
+      # Robolectric fetches an Android image per SDK level from Maven Central
+      # while the tests run, outside Gradle's cache; a dropped download fails
+      # every test on that level. Kept between runs instead.
+      - name: Robolectric images
+        if: steps.need.outputs.record == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+
       # As in android.yml: the real Firebase config if the secret is set, else a
       # placeholder that compiles.
       - name: Firebase config
@@ -69,12 +79,14 @@ jobs:
             cp .github/ci/google-services.json app/google-services.json
           fi
 
-      # Teed to a file so a failure can be raised as annotations below.
+      # Only the screenshot tests, in record mode: the rest of the suite runs in
+      # android.yml and has nothing to record. Teed to a file so a failure can
+      # be raised as annotations below.
       - name: Record
         if: steps.need.outputs.record == 'true'
         run: |
           set -o pipefail
-          ./gradlew :app:recordRoborazziDebug --stacktrace 2>&1 | tee record.log
+          ./gradlew :app:testDebugUnitTest --tests '*.PreviewScreenshotTest' -Proborazzi.test.record=true --stacktrace 2>&1 | tee record.log
 
       # As in android.yml: the job log needs a signed-in viewer, annotations do
       # not. The failing tests and the root causes, where anyone can read them.
