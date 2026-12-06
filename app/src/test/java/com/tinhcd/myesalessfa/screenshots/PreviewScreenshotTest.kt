@@ -1,19 +1,27 @@
 package com.tinhcd.myesalessfa.screenshots
 
 import android.app.Application
+import android.content.res.Configuration
+import com.github.takahirom.roborazzi.RoborazziComposeCaptureOption
+import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.background
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.locale
+import com.github.takahirom.roborazzi.size
+import com.github.takahirom.roborazzi.uiMode
 import com.tinhcd.myesalessfa.testing.NativeGraphicsRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
 import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreviewScanner
 import sergio.sastre.composable.preview.scanner.android.AndroidPreviewInfo
 import sergio.sastre.composable.preview.scanner.core.preview.ComposablePreview
+import java.util.concurrent.TimeUnit
 
 /**
  * Every @Preview in the app, drawn and compared with its picture in
@@ -28,7 +36,7 @@ import sergio.sastre.composable.preview.scanner.core.preview.ComposablePreview
  * Without either, the test draws nothing and passes.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, qualifiers = PHONE_VI)
+@Config(sdk = [34], application = Application::class, qualifiers = PHONE)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PreviewScreenshotTest(private val shot: Shot) {
 
@@ -43,10 +51,34 @@ class PreviewScreenshotTest(private val shot: Shot) {
         compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f),
     )
 
+    /**
+     * The preview's own size and background, and the variant's language and
+     * theme. Not the preview library's options: they set the locale to English
+     * when the @Preview names none, and redo the configuration, which drops the
+     * dark theme.
+     */
+    private fun composeOptions(): RoborazziComposeOptions {
+        val info = shot.preview.previewInfo
+        val nightMode = if (shot.variant.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        return RoborazziComposeOptions.Builder()
+            .size(
+                widthDp = info.widthDp.takeIf { it > 0 } ?: PHONE_WIDTH_DP,
+                heightDp = info.heightDp.takeIf { it > 0 } ?: PHONE_HEIGHT_DP,
+            )
+            .background(showBackground = info.showBackground, backgroundColor = info.backgroundColor)
+            .locale(shot.variant.locale)
+            .uiMode(nightMode or Configuration.UI_MODE_TYPE_NORMAL)
+            .addOption(SettleAnimations)
+            .build()
+    }
+
     @Test
     fun screenshot() {
-        shot.variant.qualifiers?.let(RuntimeEnvironment::setQualifiers)
-        shot.preview.captureRoboImage(filePath = "src/screenshots/${shot.name}.png", roborazziOptions = options())
+        shot.preview.captureRoboImage(
+            filePath = "src/screenshots/${shot.name}.png",
+            roborazziOptions = options(),
+            roborazziComposeOptions = composeOptions(),
+        )
     }
 
     class Shot(val preview: ComposablePreview<AndroidPreviewInfo>, val variant: Variant) {
@@ -61,10 +93,24 @@ class PreviewScreenshotTest(private val shot: Shot) {
         override fun toString() = name
     }
 
-    enum class Variant(val suffix: String, val qualifiers: String?) {
-        AS_WRITTEN("", null),
-        DARK("_dark", "+night"),
-        ENGLISH("_en", "+en"),
+    enum class Variant(val suffix: String, val locale: String, val dark: Boolean) {
+        AS_WRITTEN("", "vi", dark = false),
+        DARK("_dark", "vi", dark = true),
+        ENGLISH("_en", "en", dark = false),
+    }
+
+    /**
+     * Lets entrance animations finish before the picture is taken: the route's
+     * cards come in one after another, and a picture of the first frame shows an
+     * empty list. Robolectric's clock is simulated, so every run waits the same
+     * two seconds and draws the same frame.
+     */
+    private object SettleAnimations : RoborazziComposeCaptureOption {
+        override fun beforeCapture() {
+            ShadowLooper.idleMainLooper(SETTLE_SECONDS, TimeUnit.SECONDS)
+        }
+
+        override fun afterCapture() = Unit
     }
 
     companion object {
@@ -85,5 +131,8 @@ class PreviewScreenshotTest(private val shot: Shot) {
     }
 }
 
-/** Vietnamese, on a Pixel 5-sized screen (393 x 851 dp, 440 dpi). */
-private const val PHONE_VI = "vi-w393dp-h851dp-normal-long-notround-any-440dpi-keyshidden-nonav"
+/** A Pixel 5-sized screen (393 x 851 dp, 440 dpi); language and theme come per picture. */
+private const val PHONE = "w393dp-h851dp-normal-long-notround-any-440dpi-keyshidden-nonav"
+private const val PHONE_WIDTH_DP = 393
+private const val PHONE_HEIGHT_DP = 851
+private const val SETTLE_SECONDS = 2L
