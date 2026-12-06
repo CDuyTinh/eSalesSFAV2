@@ -18,6 +18,15 @@ Kotlin · Jetpack Compose · Hilt · Coroutines/Flow · Room · Retrofit · Supa
 | **Work** | Work plans and assigned tasks, work notes, leave requests |
 | **More** | Reports (daily activity, monthly sales, orders, SKU, programmes, work results), receivables, new-customer registration, programme sign-ups, notifications, account (appearance, language, password) |
 
+<p>
+  <img src="app/src/screenshots/DashboardScreen_Dashboard.png" width="200" alt="Overview">
+  <img src="app/src/screenshots/RouteScreen_Route_dark.png" width="200" alt="Today's route, dark theme">
+  <img src="app/src/screenshots/CustomerHubScreen_CustomerHub.png" width="200" alt="An outlet">
+  <img src="app/src/screenshots/LoginScreen_Login_en.png" width="200" alt="Sign-in, in English">
+</p>
+
+*Overview, today's route in the dark theme, an outlet, and sign-in in English. These are the screenshot tests' reference pictures, drawn from the app's previews; CI compares every push against them, so they show the screens as they are.*
+
 The working day frames everything: the rep clocks in at the distributor (GPS + photo), the day's location trace runs until they clock out, and a day still open after midnight is closed overnight by the database.
 
 ## Engineering highlights
