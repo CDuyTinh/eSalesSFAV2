@@ -12,8 +12,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # The tests, the libraries that draw them, and this file. On a push it only
+    # records while there are no pictures, so a run it did not need ends at once.
     paths:
       - 'app/src/test/java/**/screenshots/**'
+      - 'app/build.gradle.kts'
+      - 'gradle/libs.versions.toml'
       - '.github/workflows/screenshots.yml'
 
 permissions:
