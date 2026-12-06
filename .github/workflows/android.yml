@@ -62,17 +62,24 @@ jobs:
       # behind a library, a broken keep rule -- fails the push.
       # Kover measures the unit tests as they run and merges the modules into one
       # report; koverVerifyUnit fails the push if coverage drops below its floors.
-      # Once app/src/screenshots holds pictures (screenshots.yml records them),
-      # every @Preview is drawn again and compared with its picture.
       # Teed to a file so a failure can be raised as annotations below.
       - name: Detekt, build, test and lint
         run: |
           set -o pipefail
-          screenshots=""
+          ./gradlew detekt assembleDebug :app:assembleRelease testDebugUnitTest :domain:test koverXmlReportUnit :domain:koverXmlReportUnit koverHtmlReportUnit koverVerifyUnit :app:lintDebug --stacktrace 2>&1 | tee build.log
+
+      # Every @Preview drawn again and compared with its picture in
+      # app/src/screenshots, once screenshots.yml has recorded them. Run on its
+      # own, exactly as that workflow records: drawn after the rest of the suite,
+      # in the same JVM, a picture came out differently.
+      - name: Screenshots
+        run: |
+          set -o pipefail
           if ls app/src/screenshots/*.png > /dev/null 2>&1; then
-            screenshots=":app:verifyRoborazziDebug"
+            ./gradlew :app:testDebugUnitTest --tests '*.PreviewScreenshotTest' -Proborazzi.test.verify=true --stacktrace 2>&1 | tee -a build.log
+          else
+            echo "No pictures yet; screenshots.yml records them."
           fi
-          ./gradlew detekt assembleDebug :app:assembleRelease testDebugUnitTest $screenshots :domain:test koverXmlReportUnit :domain:koverXmlReportUnit koverHtmlReportUnit koverVerifyUnit :app:lintDebug --stacktrace 2>&1 | tee build.log
 
       # The job log needs a signed-in viewer; annotations do not. The lines that
       # say what broke -- the failing task, the root cause, compiler errors,

@@ -88,6 +88,15 @@ jobs:
           set -o pipefail
           ./gradlew :app:testDebugUnitTest --tests '*.PreviewScreenshotTest' -Proborazzi.test.record=true --stacktrace 2>&1 | tee record.log
 
+      # Drawn a second time and compared with what was just recorded: a picture
+      # that does not come out the same twice would fail every later push, so it
+      # is caught here and nothing is committed.
+      - name: Check the pictures hold
+        if: steps.need.outputs.record == 'true'
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --tests '*.PreviewScreenshotTest' -Proborazzi.test.verify=true --rerun --stacktrace 2>&1 | tee -a record.log
+
       # As in android.yml: the job log needs a signed-in viewer, annotations do
       # not. The failing tests and the root causes, where anyone can read them.
       - name: Explain a failure

@@ -2,6 +2,7 @@ package com.tinhcd.myesalessfa.screenshots
 
 import android.app.Application
 import android.content.res.Configuration
+import android.provider.Settings
 import com.github.takahirom.roborazzi.RoborazziComposeCaptureOption
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -15,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
@@ -74,6 +76,16 @@ class PreviewScreenshotTest(private val shot: Shot) {
 
     @Test
     fun screenshot() {
+        // Animations off, as a rep can set on the phone. The visiting ring on the
+        // route then holds still at full colour, as the app draws it for such a
+        // rep, instead of being caught at whichever point of its pulse the clock
+        // stands: that differed between the run that recorded the picture and the
+        // one that compared it.
+        Settings.Global.putFloat(
+            RuntimeEnvironment.getApplication().contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            0f,
+        )
         shot.preview.captureRoboImage(
             filePath = "src/screenshots/${shot.name}.png",
             roborazziOptions = options(),
