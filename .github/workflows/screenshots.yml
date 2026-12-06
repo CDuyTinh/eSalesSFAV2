@@ -79,8 +79,11 @@ jobs:
         run: |
           [ -f record.log ] || exit 0
           grep -E -A1 "What went wrong" record.log | grep -v -E "What went wrong|^--$" > why.txt || true
+          # What the failed tests said, from their JUnit reports: the log
+          # names a failed test but not its exception.
+          grep -h -o '<failure message="[^"]\{1,300\}' app/build/test-results/*/*.xml 2>/dev/null \
+            | sed 's/^<failure message="//' | awk '!seen[$0]++' | head -n 8 >> why.txt || true
           grep -E "^> Task .* FAILED$|^Caused by:|^e: | FAILED$" record.log >> why.txt || true
-          grep -E -A2 " FAILED$" record.log | grep -E "^ +[a-zA-Z.]+(Exception|Error)" >> why.txt || true
           awk '!seen[$0]++' why.txt | head -n 20 | while IFS= read -r line; do
             echo "::error::$line"
           done

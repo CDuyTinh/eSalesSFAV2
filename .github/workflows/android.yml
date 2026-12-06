@@ -72,12 +72,15 @@ jobs:
         if: failure()
         run: |
           [ -f build.log ] || exit 0
-          # The failing task, the line under "What went wrong", root causes,
-          # compiler errors and failed tests; ten at most, each once.
+          # The failing task, the line under "What went wrong", what the failed
+          # tests said (from their JUnit reports, which the log leaves out),
+          # root causes, compiler errors and failed tests; each once.
           grep -E -A1 "What went wrong" build.log | grep -v -E "What went wrong|^--$" > why.txt || true
+          grep -h -o '<failure message="[^"]\{1,300\}' */build/test-results/*/*.xml 2>/dev/null \
+            | sed 's/^<failure message="//' | awk '!seen[$0]++' | head -n 6 >> why.txt || true
           # ("e: " starts both a compiler error and a detekt finding.)
           grep -E "^> Task .* FAILED$|^Caused by:|^e: | FAILED$" build.log >> why.txt || true
-          awk '!seen[$0]++' why.txt | head -n 10 | while IFS= read -r line; do
+          awk '!seen[$0]++' why.txt | head -n 16 | while IFS= read -r line; do
             echo "::error::$line"
           done
 
