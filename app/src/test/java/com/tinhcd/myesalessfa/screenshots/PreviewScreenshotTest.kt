@@ -2,12 +2,12 @@ package com.tinhcd.myesalessfa.screenshots
 
 import android.app.Application
 import android.content.res.Configuration
-import android.provider.Settings
 import com.github.takahirom.roborazzi.RoborazziComposeCaptureOption
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.background
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.inspectionMode
 import com.github.takahirom.roborazzi.locale
 import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
@@ -16,7 +16,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
@@ -58,6 +57,10 @@ class PreviewScreenshotTest(private val shot: Shot) {
      * theme. Not the preview library's options: they set the locale to English
      * when the @Preview names none, and redo the configuration, which drops the
      * dark theme.
+     *
+     * Drawn in inspection mode, as Android Studio draws a preview: what never
+     * settles, like the pulsing ring round the outlet being visited, holds
+     * still there, so a picture comes out the same on every run.
      */
     private fun composeOptions(): RoborazziComposeOptions {
         val info = shot.preview.previewInfo
@@ -70,22 +73,13 @@ class PreviewScreenshotTest(private val shot: Shot) {
             .background(showBackground = info.showBackground, backgroundColor = info.backgroundColor)
             .locale(shot.variant.locale)
             .uiMode(nightMode or Configuration.UI_MODE_TYPE_NORMAL)
+            .inspectionMode(true)
             .addOption(SettleAnimations)
             .build()
     }
 
     @Test
     fun screenshot() {
-        // Animations off, as a rep can set on the phone. The visiting ring on the
-        // route then holds still at full colour, as the app draws it for such a
-        // rep, instead of being caught at whichever point of its pulse the clock
-        // stands: that differed between the run that recorded the picture and the
-        // one that compared it.
-        Settings.Global.putFloat(
-            RuntimeEnvironment.getApplication().contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            0f,
-        )
         shot.preview.captureRoboImage(
             filePath = "src/screenshots/${shot.name}.png",
             roborazziOptions = options(),

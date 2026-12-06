@@ -93,6 +93,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -738,15 +739,19 @@ internal fun StopCard(
  *
  * Drawn over the card and read only while drawing, so the pulse redraws the
  * ring without recomposing the card every frame. Holds still at full colour
- * when the phone has animations turned off.
+ * when the phone has animations turned off, and in previews and screenshot
+ * tests (inspection mode), where a pulse caught at whatever point the clock
+ * stands would draw the screen differently each time.
  */
 @Composable
 private fun Modifier.visitingRing(visiting: Boolean): Modifier {
     if (!visiting) return this
     val color = StatusAmber
     val context = LocalContext.current
+    val inspecting = LocalInspectionMode.current
     val still = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        inspecting ||
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
     val alpha = if (still) {
         remember { mutableFloatStateOf(1f) }
