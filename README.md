@@ -1,6 +1,6 @@
 # eSales SFA
 
-[![Android CI](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml/badge.svg)](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml)
+[![Android CI](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml/badge.svg)](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml) [![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CDuyTinh/eSalesSFAV2/badges/coverage.json)](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml) [![Coverage of the business rules](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CDuyTinh/eSalesSFAV2/badges/coverage-domain.json)](https://github.com/CDuyTinh/eSalesSFAV2/actions/workflows/android.yml)
 
 A sales-force-automation app for field sales reps: plan the day's route, check in at each outlet, count stock, take orders with promotions applied, audit displays and POSM, and clock in and out of the working day. Its companion for supervisors and area managers is **[eSales Manager](https://github.com/CDuyTinh/eSalesManagerV2)**. Both apps run on one Supabase (PostgreSQL) backend, whose schema, row-level security, Edge Functions and SQL tests live in this repository under [`supabase/`](supabase).
 
