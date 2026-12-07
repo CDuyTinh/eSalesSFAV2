@@ -25,18 +25,18 @@ android {
     defaultConfig {
         minSdk = 26
 
-        // Supplied from local.properties (gitignored) so keys never reach git.
+        // Supplied from local.properties (gitignored) so keys never reach git;
+        // on CI from the environment, which the release workflow fills from
+        // the repository's secrets.
         val props = Properties().apply {
             val f = rootProject.file("local.properties")
             if (f.exists()) f.inputStream().use { stream -> load(stream) }
         }
-        buildConfigField(
-            "String", "SUPABASE_URL",
-            "\"${props.getProperty("supabase.url") ?: ""}\""
-        )
+        fun value(property: String, env: String): String = props.getProperty(property) ?: System.getenv(env) ?: ""
+        buildConfigField("String", "SUPABASE_URL", "\"${value("supabase.url", "SUPABASE_URL")}\"")
         buildConfigField(
             "String", "SUPABASE_PUBLISHABLE_KEY",
-            "\"${props.getProperty("supabase.publishableKey") ?: ""}\""
+            "\"${value("supabase.publishableKey", "SUPABASE_PUBLISHABLE_KEY")}\"",
         )
     }
     compileOptions {

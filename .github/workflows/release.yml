@@ -1,0 +1,210 @@
+name: Release
+
+# Pushing a tag such as v1.2.0 builds the release the way a store takes it:
+# signed with the upload key from the repository's secrets, versioned from the
+# tag, as an App Bundle for Google Play and an APK to install directly. Both
+# go on a draft GitHub release, which stays private until it is published by
+# hand, and the APK goes to the testers on Firebase App Distribution.
+#
+# Run by hand (Actions > Release > Run workflow) it builds and signs, and keeps
+# the files on the run only: a way to check the secrets before tagging.
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   RELEASE_KEYSTORE_BASE64   the .jks, base64-encoded
+#   RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
+#   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY   the server the build talks to
+#   MAPS_API_KEY              optional; without it the maps are blank
+#   FIREBASE_SERVICE_ACCOUNT  optional; a service account's JSON key with the
+#                             Firebase App Distribution Admin role
+# Variable FIREBASE_TESTER_GROUPS (optional): the tester groups to invite, e.g.
+# "testers"; without it the build is uploaded and handed out from the console.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to build, as major.minor.patch (nothing is published)
+        required: true
+        default: 0.0.1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  APP: eSalesSFA
+  PACKAGE: com.tinhcd.myesalessfa
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Every tag, to write the release notes from the one before.
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Reads what the checks on main cached; writes nothing, so no cache entry
+      # can hold anything the build read from the secrets.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then v="${GITHUB_REF_NAME#v}"; else v="$INPUT_VERSION"; fi
+          if ! echo "$v" | grep -Eq '^[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}$'; then
+            echo "::error::A release is tagged v<major>.<minor>.<patch>, minor and patch below 100, not \"$v\""
+            exit 1
+          fi
+          IFS=. read -r major minor patch <<< "$v"
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))" >> "$GITHUB_ENV"
+
+      - name: Release key
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          # A release signed with the debug key, or pointing at no server,
+          # installs and then fails on the tester's phone: stop here instead.
+          missing=""
+          need() { [ -n "$2" ] || missing="$missing $1"; }
+          need RELEASE_KEYSTORE_BASE64 "$KEYSTORE"
+          need RELEASE_STORE_PASSWORD "$STORE_PASSWORD"
+          need RELEASE_KEY_ALIAS "$KEY_ALIAS"
+          need RELEASE_KEY_PASSWORD "$KEY_PASSWORD"
+          need SUPABASE_URL "$SUPABASE_URL"
+          need SUPABASE_PUBLISHABLE_KEY "$SUPABASE_PUBLISHABLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Repository secrets missing:$missing (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          [ -n "$MAPS_API_KEY" ] || echo "::warning::No MAPS_API_KEY secret: the maps in this build are blank"
+
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          # A wrong password or alias says so here, not deep in the build.
+          if ! keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null; then
+            echo "::error::The keystore does not open with RELEASE_STORE_PASSWORD, or has no key RELEASE_KEY_ALIAS"
+            exit 1
+          fi
+          echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build the bundle and the APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+        # Not from the configuration cache: an entry would hold the passwords.
+        run: >-
+          ./gradlew :app:bundleRelease :app:assembleRelease
+          -PreleaseVersion="$VERSION" --no-configuration-cache --console=plain
+
+      - name: Check the signature
+        run: |
+          mkdir out mapping
+          cp app/build/outputs/bundle/release/app-release.aab "out/$APP-$VERSION.aab"
+          cp app/build/outputs/apk/release/app-release.apk "out/$APP-$VERSION.apk"
+          cp app/build/outputs/mapping/release/mapping.txt "mapping/$APP-$VERSION-mapping.txt"
+
+          # The APK carries only the v2/v3 signature (minSdk 26), which apksigner
+          # reads; the bundle is jar-signed, which keytool reads.
+          apksigner="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          apk=$("$apksigner" verify --print-certs "out/$APP-$VERSION.apk")
+          aab=$(keytool -printcert -jarfile "out/$APP-$VERSION.aab")
+          if grep -q "CN=Android Debug" <<< "$apk$aab"; then
+            echo "::error::Signed with the debug key"
+            exit 1
+          fi
+          dn=$(grep -m1 "certificate DN:" <<< "$apk" | sed 's/.*certificate DN: //')
+          sha=$(grep -m1 "SHA-256 digest:" <<< "$apk" | sed 's/.*SHA-256 digest: //')
+          {
+            echo "### $APP $VERSION (versionCode $VERSION_CODE)"
+            echo
+            echo "| File | Size |"
+            echo "|---|---|"
+            for f in out/*; do echo "| $(basename "$f") | $(du -h "$f" | cut -f1) |"; done
+            echo
+            echo "Signed by \`$dn\`, certificate SHA-256 \`$sha\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release notes
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)
+          if [ -n "$previous" ]; then
+            echo "Changes since $previous:" > notes.md
+            git log --no-merges -n 40 --pretty='- %s' "$previous..HEAD" >> notes.md
+          else
+            echo "The first release built by CI." > notes.md
+          fi
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      # The bundle, the APK and R8's mapping (to read a crash's stack trace),
+      # kept on the run whichever way it was started.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP }}-${{ env.VERSION }}
+          path: |
+            out/
+            mapping/
+          retention-days: 30
+
+      - name: Draft a GitHub release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # On a rerun the draft is there already: replace its files.
+          gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag \
+              --title "$APP $VERSION" --notes-file notes.md \
+            || gh release upload "$GITHUB_REF_NAME" out/* --clobber
+
+      - name: Send the APK to the testers
+        if: github.event_name == 'push'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::notice::No FIREBASE_SERVICE_ACCOUNT secret: the APK was not sent to Firebase App Distribution"
+            exit 0
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          # The app's id in the Firebase project, from the config the build used.
+          app_id=$(jq -r --arg p "$PACKAGE" \
+            '.client[] | select(.client_info.android_client_info.package_name == $p) | .client_info.mobilesdk_app_id' \
+            app/google-services.json)
+          if [ -z "$app_id" ]; then
+            echo "::error::No app $PACKAGE in app/google-services.json"
+            exit 1
+          fi
+          groups=()
+          [ -z "$TESTER_GROUPS" ] || groups=(--groups "$TESTER_GROUPS")
+          npx --yes firebase-tools@15 appdistribution:distribute "out/$APP-$VERSION.apk" \
+            --app "$app_id" --release-notes-file notes.md "${groups[@]}"
+
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/firebase.json"

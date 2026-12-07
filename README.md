@@ -103,6 +103,7 @@ flowchart TB
 - **End to end** with Maestro, on a real phone against the real backend and read only: open the app (signing in if there is no session), Overview, today's route, the running promotions ([`.maestro/browse-the-day.yaml`](.maestro/browse-the-day.yaml)). Labels match in either language; the tabs are found by test tags exposed as resource ids, since "Visits" also appears on Overview. Passes on a Galaxy A06; run with `maestro test .maestro/browse-the-day.yaml -e USERNAME=<rep> -e PASSWORD=<password>`. Not on CI yet: that needs an emulator and the backend's keys as secrets.
 - **SQL tests** run with `bash scripts/run-db-tests.sh` against the linked project, each file in one transaction that is rolled back.
 - **GitHub Actions** runs detekt, builds the debug APK, runs every unit test with coverage, compares the screenshots, and runs Android Lint on each push and pull request, uploads the APK and reports, and turns a failure's root cause into annotations that can be read without signing in ([`.github/workflows/android.yml`](.github/workflows/android.yml)).
+- **Releases from a tag**: pushing `v1.2.0` builds an App Bundle for Google Play and an APK, signed with the upload key kept in the repository's secrets and versioned from the tag (versionCode 10200, so each tag installs over the one before and the server's `sfa_version_*` settings can name it). The workflow checks the signature is not the debug key, attaches both files to a draft GitHub release with the commits since the previous tag as notes, keeps R8's mapping file for reading crashes, and sends the APK to the testers on Firebase App Distribution. A missing secret stops the run rather than shipping a debug-signed build or one with no server; run by hand, it checks the secrets without publishing ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 
 ## Performance
 
@@ -164,11 +165,15 @@ Requirements: Android Studio with JDK 21, and a Supabase project of your own.
    pwsh -File scripts/seed_auth_users.ps1   # sign-in accounts for the demo staff
    ```
 4. Build: `./gradlew :app:assembleDebug`
+5. Release: add the secrets listed at the top of [`release.yml`](.github/workflows/release.yml) to the repository (the keystore as base64, its passwords and alias, the Supabase URL and key, optionally the Maps key and a Firebase service account), run the Release workflow by hand once to check them, then tag:
+   ```bash
+   git tag v1.0.0 && git push origin v1.0.0
+   ```
+   A local release build reads the same values from `local.properties` (`release.storeFile`, `release.storePassword`, `release.keyAlias`, `release.keyPassword`); `-PreleaseVersion=1.0.0` sets its version.
 
 ## Roadmap
 
 - Offline-first visits and orders: an outbox in Room drained by WorkManager, with idempotent submits.
-- Release builds signed and published from CI (Firebase App Distribution), as an App Bundle.
 - Extend the profile journey past Overview (a visit, an order), and regenerate the profile against the current code.
 - Screenshots of the running app and a short demo video in this README.
 - A Kotlin Multiplatform module shared with eSales Manager.
