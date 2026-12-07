@@ -165,7 +165,7 @@ Requirements: Android Studio with JDK 21, and a Supabase project of your own.
    pwsh -File scripts/seed_auth_users.ps1   # sign-in accounts for the demo staff
    ```
 4. Build: `./gradlew :app:assembleDebug`
-5. Release: add the secrets listed at the top of [`release.yml`](.github/workflows/release.yml) to the repository (the keystore as base64, its passwords and alias, the Supabase URL and key, optionally the Maps key and a Firebase service account), run the Release workflow by hand once to check them, then tag:
+5. Release: add the secrets listed at the top of [`release.yml`](.github/workflows/release.yml) to the repository (the keystore as base64, its passwords and alias, the Supabase URL and key, the Firebase config, optionally the Maps key and a Firebase service account), run the Release workflow by hand once to check them, then tag:
    ```bash
    git tag v1.0.0 && git push origin v1.0.0
    ```

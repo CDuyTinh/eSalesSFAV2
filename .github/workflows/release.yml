@@ -13,6 +13,9 @@ name: Release
 #   RELEASE_KEYSTORE_BASE64   the .jks, base64-encoded
 #   RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
 #   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY   the server the build talks to
+#   GOOGLE_SERVICES_JSON      the Firebase config (app/google-services.json),
+#                             which is not in git; the CI check builds with a
+#                             placeholder, a release cannot
 #   MAPS_API_KEY              optional; without it the maps are blank
 #   FIREBASE_SERVICE_ACCOUNT  optional; a service account's JSON key with the
 #                             Firebase App Distribution Admin role
@@ -74,8 +77,9 @@ jobs:
           echo "VERSION=$v" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))" >> "$GITHUB_ENV"
 
-      - name: Release key
+      - name: Release key and config
         env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
@@ -84,8 +88,9 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
-          # A release signed with the debug key, or pointing at no server,
-          # installs and then fails on the tester's phone: stop here instead.
+          # A release signed with the debug key, pointing at no server, or built
+          # on the placeholder Firebase config installs and then fails on the
+          # tester's phone: stop here instead.
           missing=""
           need() { [ -n "$2" ] || missing="$missing $1"; }
           need RELEASE_KEYSTORE_BASE64 "$KEYSTORE"
@@ -94,11 +99,16 @@ jobs:
           need RELEASE_KEY_PASSWORD "$KEY_PASSWORD"
           need SUPABASE_URL "$SUPABASE_URL"
           need SUPABASE_PUBLISHABLE_KEY "$SUPABASE_PUBLISHABLE_KEY"
+          need GOOGLE_SERVICES_JSON "$GOOGLE_SERVICES_JSON"
           if [ -n "$missing" ]; then
             echo "::error::Repository secrets missing:$missing (Settings > Secrets and variables > Actions)"
             exit 1
           fi
           [ -n "$MAPS_API_KEY" ] || echo "::warning::No MAPS_API_KEY secret: the maps in this build are blank"
+
+          # The real Firebase config: with the placeholder the CI check uses, the
+          # release could not receive a push, nor be found on App Distribution.
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
           printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
           # A wrong password or alias says so here, not deep in the build.
@@ -207,4 +217,4 @@ jobs:
 
       - name: Forget the key
         if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/firebase.json"
+        run: rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/firebase.json" app/google-services.json
