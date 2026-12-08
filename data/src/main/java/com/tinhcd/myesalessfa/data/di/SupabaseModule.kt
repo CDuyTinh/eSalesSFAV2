@@ -1,9 +1,13 @@
 package com.tinhcd.myesalessfa.data.di
 
+import android.content.Context
 import com.tinhcd.myesalessfa.data.BuildConfig
+import com.tinhcd.myesalessfa.data.session.EncryptedSessionManager
+import com.tinhcd.myesalessfa.data.session.KeystoreSessionCipher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
@@ -26,7 +30,7 @@ object SupabaseModule {
 
     @Provides
     @Singleton
-    fun provideSupabaseClient(): SupabaseClient {
+    fun provideSupabaseClient(@ApplicationContext context: Context): SupabaseClient {
         check(BuildConfig.SUPABASE_URL.isNotBlank()) {
             "supabase.url is missing from local.properties"
         }
@@ -37,7 +41,15 @@ object SupabaseModule {
             supabaseUrl = BuildConfig.SUPABASE_URL,
             supabaseKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY,
         ) {
-            install(Auth)
+            install(Auth) {
+                // The tokens sealed with a key in Android Keystore, not kept as
+                // plain JSON in shared preferences as the SDK's default does.
+                sessionManager = EncryptedSessionManager(
+                    context = context,
+                    cipher = KeystoreSessionCipher(),
+                    legacyKey = EncryptedSessionManager.legacyKey(BuildConfig.SUPABASE_URL),
+                )
+            }
             install(Storage)
         }
     }
