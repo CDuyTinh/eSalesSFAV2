@@ -62,6 +62,7 @@ import com.tinhcd.myesalessfa.domain.model.ReasonKind
 import com.tinhcd.myesalessfa.domain.model.WorkDay
 import com.tinhcd.myesalessfa.domain.model.WorkDayPolicy
 import com.tinhcd.myesalessfa.domain.model.WorkDayState
+import com.tinhcd.myesalessfa.feature.checkin.MockLocationNotice
 import com.tinhcd.myesalessfa.feature.checkin.prompt
 import com.tinhcd.myesalessfa.feature.photo.PhotoBlock
 import com.tinhcd.myesalessfa.feature.photo.rememberCameraCapture
@@ -164,6 +165,7 @@ private fun WorkDayContent(
                         locating = state.locating,
                         onRefresh = onRefreshLocation,
                     )
+                    if (state.location?.mock == true) MockLocationNotice()
 
                     if (state.needsReason) {
                         ReasonPicker(

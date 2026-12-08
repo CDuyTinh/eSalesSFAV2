@@ -227,6 +227,8 @@ data class WorkDayPunchDto(
     @SerialName("distance_m") val distanceM: Double? = null,
     @SerialName("reason_id") val reasonId: String? = null,
     @SerialName("photo_path") val photoPath: String? = null,
+    /** The phone marked the punch's fix as coming from a mock location app. */
+    @SerialName("mock_location") val mockLocation: Boolean = false,
 )
 
 @Serializable

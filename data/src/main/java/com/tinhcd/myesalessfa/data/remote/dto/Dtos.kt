@@ -160,5 +160,7 @@ data class NewVisitDto(
     @SerialName("check_in_photo_path") val checkInPhotoPath: String? = null,
     @SerialName("check_in_reason_id") val checkInReasonId: String? = null,
     @SerialName("check_in_nfc_uid") val checkInNfcUid: String? = null,
+    /** The phone marked the check-in fix as coming from a mock location app. */
+    @SerialName("check_in_mock") val checkInMock: Boolean = false,
     val note: String? = null,
 )

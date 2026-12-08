@@ -120,6 +120,7 @@
     <string name="checkin_distance_m">%1$s m</string>
     <string name="checkin_no_fix">No location yet</string>
     <string name="checkin_distance">Distance</string>
+    <string name="mock_location_notice">This location comes from a mock location app. It is still recorded, marked for your supervisor to review.</string>
     <string name="checkin_relocate">Get location again</string>
     <string name="checkin_pick_reason">Choose a reason</string>
     <string name="checkin_reasons_failed">Could not load the reasons. Check your connection and try again.</string>

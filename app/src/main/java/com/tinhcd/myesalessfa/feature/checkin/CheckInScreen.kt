@@ -176,6 +176,9 @@ fun CheckInScreen(
                                 locating = state.locating,
                                 onRefresh = viewModel::refreshLocation,
                             )
+                            if (state.location?.mock == true) {
+                                MockLocationNotice(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                            }
 
                             NfcRow(nfc = state.nfc)
 

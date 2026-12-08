@@ -24,6 +24,8 @@ interface Body {
   check_in_lat?: number;
   check_in_lng?: number;
   check_in_accuracy_m?: number | null;
+  /** The phone marked the check-in fix as coming from a mock location app. */
+  check_in_mock?: boolean;
   check_in_distance_m?: number | null;
   check_in_photo_path?: string | null;
   check_in_reason_id?: string | null;
@@ -88,6 +90,8 @@ Deno.serve(handler(async (req, db) => {
       check_in_photo_path: body.check_in_photo_path ?? null,
       check_in_reason_id: body.check_in_reason_id ?? null,
       check_in_nfc_uid: body.check_in_nfc_uid ?? null,
+      // Kept as a flag for the supervisor, never a refusal: see the migration.
+      check_in_mock: body.check_in_mock === true,
       note: body.note ?? null,
     }).select("id"),
   );

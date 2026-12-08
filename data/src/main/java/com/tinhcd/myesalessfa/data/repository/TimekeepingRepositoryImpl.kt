@@ -73,6 +73,7 @@ class TimekeepingRepositoryImpl @Inject constructor(
                 distanceM = punch.distanceM,
                 reasonId = punch.reasonId,
                 photoPath = photoPath,
+                mockLocation = punch.point?.mock == true,
             ),
         ).orThrow()
         punch.photoLocalPath?.let(uploader::deleteLocal)

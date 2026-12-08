@@ -84,6 +84,11 @@ data class GeoPoint(
     val lat: Double,
     val lng: Double,
     val accuracyM: Float?,
+    /**
+     * The phone says the fix came from a mock location app. Sent with a
+     * check-in or clock-in and kept as a flag for the supervisor, not a refusal.
+     */
+    val mock: Boolean = false,
 )
 
 /** Everything captured at the moment the rep checks in to an outlet. */

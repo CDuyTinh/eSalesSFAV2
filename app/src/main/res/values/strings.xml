@@ -124,6 +124,7 @@
     <string name="checkin_distance_m">%1$s m</string>
     <string name="checkin_no_fix">Chưa lấy được vị trí</string>
     <string name="checkin_distance">Khoảng cách</string>
+    <string name="mock_location_notice">Vị trí này đến từ ứng dụng giả lập GPS. Lượt này vẫn được ghi nhận, kèm dấu để giám sát xem lại.</string>
     <string name="checkin_relocate">Lấy lại vị trí</string>
     <string name="checkin_pick_reason">Chọn lý do</string>
     <string name="checkin_reasons_failed">Chưa tải được danh sách lý do. Kiểm tra kết nối rồi thử lại.</string>

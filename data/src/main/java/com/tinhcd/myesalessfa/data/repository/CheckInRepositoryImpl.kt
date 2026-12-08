@@ -61,6 +61,7 @@ class CheckInRepositoryImpl @Inject constructor(
                     // arrived without one.
                     checkInReasonId = request.reasonId,
                     checkInNfcUid = request.nfcUid,
+                    checkInMock = request.point.mock,
                     note = request.note,
                 ),
             ).orThrow()

@@ -33,6 +33,9 @@ interface Body {
   distance_m?: number | null;
   reason_id?: string | null;
   photo_path?: string | null;
+  /** The phone marked the punch's fix as coming from a mock location app. */
+  mock_location?: boolean;
+}| null;
 }
 
 Deno.serve(handler(async (req, db) => {
@@ -101,6 +104,8 @@ Deno.serve(handler(async (req, db) => {
     distance_m: body.distance_m ?? null,
     reason_id: body.reason_id ?? null,
     photo_path: body.photo_path ?? null,
+    // Kept as a flag for the supervisor, never a refusal.
+    mock_location: body.mock_location === true,
   }).select("id");
 
   // The index is what refuses a second punch; this only dresses its answer.

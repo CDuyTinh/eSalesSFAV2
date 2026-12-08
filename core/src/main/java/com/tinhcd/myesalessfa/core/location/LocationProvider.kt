@@ -4,6 +4,8 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Build
 import android.os.Looper
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.CurrentLocationRequest
@@ -58,6 +60,7 @@ class LocationProvider @Inject constructor(
             lat = location.latitude,
             lng = location.longitude,
             accuracyM = if (location.hasAccuracy()) location.accuracy else null,
+            mock = location.isMocked(),
         )
     }
 
@@ -100,3 +103,16 @@ class LocationProvider @Inject constructor(
         awaitClose { client.removeLocationUpdates(callback) }
     }
 }
+
+/**
+ * Whether the system says this fix came from a mock location app (one picked
+ * in the developer options). Android 12 renamed the check; both read the same
+ * mark. A rooted phone can hide it, so it raises a flag, never a verdict.
+ */
+fun Location.isMocked(): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        isMock
+    } else {
+        @Suppress("DEPRECATION")
+        isFromMockProvider
+    }
