@@ -1,0 +1,38 @@
+name: Certificate pins
+
+# The app pins its backend to a few certificate authorities
+# (app/src/main/res/xml/network_security_config.xml). Every Monday this checks
+# that the backend still serves a chain one of those keys is in, and that the
+# pins have more than 60 days left, so that neither a CDN changing authority
+# nor the pins running out surprises the phones in the field.
+#
+# Needs the SUPABASE_URL secret (the release workflow uses it too); the host is
+# masked in the log.
+on:
+  schedule:
+    - cron: '0 2 * * 1' # Mondays, 09:00 in Vietnam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the pins against the backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then
+            echo "::warning::No SUPABASE_URL secret: nothing to check the pins against"
+            exit 0
+          fi
+          host="${SUPABASE_URL#*://}"
+          echo "::add-mask::${host%%/*}"
+          bash scripts/check-pins.sh "$SUPABASE_URL"
