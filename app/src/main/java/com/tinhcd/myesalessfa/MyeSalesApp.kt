@@ -10,6 +10,7 @@ import com.tinhcd.myesalessfa.domain.repository.AuthRepository
 import com.tinhcd.myesalessfa.domain.repository.ReferenceDataSync
 import com.tinhcd.myesalessfa.progress.TodayProgress
 import com.tinhcd.myesalessfa.push.PushNotifications
+import com.tinhcd.myesalessfa.security.AppLock
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -26,6 +27,9 @@ class MyeSalesApp : Application() {
     @Inject
     lateinit var authRepository: AuthRepository
 
+    @Inject
+    lateinit var appLock: AppLock
+
     override fun onCreate() {
         super.onCreate()
 
@@ -33,6 +37,9 @@ class MyeSalesApp : Application() {
         PushNotifications.createChannel(this)
 
         val process = ProcessLifecycleOwner.get()
+
+        // The app lock counts the time away from the app, not from one screen.
+        process.lifecycle.addObserver(appLock)
 
         /*
          * Reference data refreshes when the app comes to the foreground, which covers

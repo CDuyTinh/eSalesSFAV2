@@ -33,6 +33,15 @@
     <string name="account_title">Account</string>
     <string name="account_appearance">Appearance</string>
     <string name="account_language">Language</string>
+    <string name="account_security">Security</string>
+    <string name="app_lock_title">App lock</string>
+    <string name="app_lock_desc">Ask for your fingerprint or screen lock when the app opens, and on coming back after more than 2 minutes.</string>
+    <string name="app_lock_unavailable">Set a screen lock on this phone first to use this.</string>
+    <string name="app_lock_confirm_on">Confirm to turn on the app lock</string>
+    <string name="app_lock_prompt_title">Unlock eSales SFA</string>
+    <string name="app_lock_prompt_subtitle">Use your fingerprint or screen lock</string>
+    <string name="app_lock_locked">The app is locked</string>
+    <string name="app_lock_unlock">Unlock</string>
     <string name="account_change_password">Change password</string>
     <string name="account_code">Employee code</string>
     <string name="account_branch">Branch</string>

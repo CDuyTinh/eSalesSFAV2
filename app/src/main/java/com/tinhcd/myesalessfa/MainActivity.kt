@@ -3,10 +3,10 @@ package com.tinhcd.myesalessfa
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,8 +28,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import androidx.metrics.performance.FrameData
 import androidx.metrics.performance.JankStats
@@ -42,6 +44,11 @@ import com.tinhcd.myesalessfa.domain.repository.AuthRepository
 import com.tinhcd.myesalessfa.navigation.AppNavHost
 import com.tinhcd.myesalessfa.navigation.Routes
 import com.tinhcd.myesalessfa.push.PushRoute
+import com.tinhcd.myesalessfa.security.AppLock
+import com.tinhcd.myesalessfa.security.AppLockGate
+import com.tinhcd.myesalessfa.security.AppLockSettings
+import com.tinhcd.myesalessfa.security.canUnlockWithDevice
+import com.tinhcd.myesalessfa.security.confirmOwner
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,8 +72,9 @@ private const val SPLASH_MIN_MS = 1_200L
  */
 private const val SPLASH_MAX_MS = 8_000L
 
+// A FragmentActivity: the system's unlock prompt (BiometricPrompt) attaches to one.
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     // singleTop: a notification tapped while the app is open arrives here
     // instead of starting a second copy of the activity.
@@ -84,6 +92,10 @@ class MainActivity : ComponentActivity() {
     private val rootViewModel: RootViewModel by viewModels()
 
     @Inject lateinit var themeSettings: ThemeSettings
+
+    @Inject lateinit var appLock: AppLock
+
+    @Inject lateinit var appLockSettings: AppLockSettings
 
     // Debug builds only: every janky frame goes to logcat with the screen, tab and
     // list it happened in (adb logcat -s JankStats). Release builds are measured
@@ -126,27 +138,56 @@ class MainActivity : ComponentActivity() {
             }
             MyeSalesTheme(darkTheme = dark) {
                 val start by rootViewModel.startDestination.collectAsStateWithLifecycle()
+                val locked by appLock.locked.collectAsStateWithLifecycle()
 
                 // Null while the stored session is being restored. Showing the
                 // login form first and yanking it away a moment later would be
                 // worse; so is a spinner after the splash. The splash continues.
-                when (val destination = start) {
-                    null -> SplashHold()
-                    // The background only: every screen draws its own bars and insets,
-                    // so a Scaffold here had no padding to give. Test tags are shown to
-                    // UI tests run from outside the app (Maestro, UI Automator) as ids.
-                    else -> Box(
-                        Modifier
-                            .fillMaxSize()
-                            .semantics { testTagsAsResourceId = true }
-                            .background(MaterialTheme.colorScheme.background),
-                    ) {
-                        AppNavHost(startDestination = destination)
+                AppLockGate(locked = locked, onUnlock = ::unlock) {
+                    when (val destination = start) {
+                        null -> SplashHold()
+                        // The background only: every screen draws its own bars and insets,
+                        // so a Scaffold here had no padding to give. Test tags are shown to
+                        // UI tests run from outside the app (Maestro, UI Automator) as ids.
+                        else -> Box(
+                            Modifier
+                                .fillMaxSize()
+                                .semantics { testTagsAsResourceId = true }
+                                .background(MaterialTheme.colorScheme.background),
+                        ) {
+                            AppNavHost(startDestination = destination)
+                        }
                     }
                 }
             }
         }
         if (BuildConfig.DEBUG) jankStats = JankStats.createAndTrack(window, JankLog)
+
+        // With the lock on, the recent-apps view shows no picture of the screen
+        // either (Android 13 on), or it would show what the lock hides.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            lifecycleScope.launch {
+                appLockSettings.enabled.collect { on -> setRecentsScreenshotEnabled(!on) }
+            }
+        }
+    }
+
+    /**
+     * Asks the phone to confirm its owner. With no screen lock left on the
+     * phone (removed since the lock was turned on) there is nothing to unlock
+     * with, so the lock turns itself off rather than keeping its owner out:
+     * removing a screen lock already needed it.
+     */
+    private fun unlock() {
+        if (!canUnlockWithDevice(this)) {
+            appLockSettings.set(false)
+            appLock.unlocked()
+            return
+        }
+        confirmOwner(
+            title = getString(R.string.app_lock_prompt_title),
+            subtitle = getString(R.string.app_lock_prompt_subtitle),
+        ) { ok -> if (ok) appLock.unlocked() }
     }
 
     override fun onResume() {

@@ -60,6 +60,7 @@ import com.tinhcd.myesalessfa.domain.model.PasswordChange
 import com.tinhcd.myesalessfa.domain.model.PasswordRule
 import com.tinhcd.myesalessfa.domain.model.Salesperson
 import com.tinhcd.myesalessfa.feature.common.label
+import com.tinhcd.myesalessfa.feature.settings.AppLockCard
 import com.tinhcd.myesalessfa.feature.settings.AppearanceCard
 import com.tinhcd.myesalessfa.feature.settings.LanguageCard
 
@@ -99,6 +100,7 @@ private fun AccountContent(
     // A slot, so the previews can draw the screen without a Hilt graph.
     appearance: @Composable () -> Unit = { AppearanceCard() },
     language: @Composable () -> Unit = { LanguageCard() },
+    security: @Composable () -> Unit = { AppLockCard() },
 ) {
     Scaffold(
         topBar = {
@@ -132,6 +134,8 @@ private fun AccountContent(
                 item { appearance() }
                 item { SectionTitle(stringResource(R.string.account_language)) }
                 item { language() }
+                item { SectionTitle(stringResource(R.string.account_security)) }
+                item { security() }
                 item { SectionTitle(stringResource(R.string.account_change_password)) }
                 item {
                     PasswordCard(
@@ -398,6 +402,7 @@ private fun AccountPreview() {
             onSubmit = {},
             appearance = { AppearanceCard(mode = ThemeMode.SYSTEM, onSelect = {}) },
             language = { LanguageCard(language = AppLanguage.VI, onSelect = {}) },
+            security = { AppLockCard(enabled = false, available = true, onToggle = {}) },
         )
     }
 }
@@ -423,6 +428,7 @@ private fun AccountTypingPreview() {
             onSubmit = {},
             appearance = { AppearanceCard(mode = ThemeMode.SYSTEM, onSelect = {}) },
             language = { LanguageCard(language = AppLanguage.VI, onSelect = {}) },
+            security = { AppLockCard(enabled = false, available = true, onToggle = {}) },
         )
     }
 }
