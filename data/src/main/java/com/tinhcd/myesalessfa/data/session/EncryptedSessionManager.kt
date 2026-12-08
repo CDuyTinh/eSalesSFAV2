@@ -85,10 +85,14 @@ class EncryptedSessionManager(
         }
 
         /**
-         * The key supabase-kt's default session manager used for this project
-         * (createDefaultSettingsKey plus "-session"): sb-<url with / and . as ->-session.
+         * The key supabase-kt's default session manager used for this project:
+         * createDefaultSettingsKey plus "-session", made from the URL as the
+         * client keeps it, which is without its scheme (SupabaseClientBuilder
+         * splits off "https://"). For https://abc.supabase.co: sb-abc-supabase-co-session.
          */
-        fun legacyKey(supabaseUrl: String): String =
-            "sb-${supabaseUrl.removeSuffix("/").replace('/', '-').replace('.', '-')}-session"
+        fun legacyKey(supabaseUrl: String): String {
+            val url = supabaseUrl.split("//").last().removeSuffix("/")
+            return "sb-${url.replace('/', '-').replace('.', '-')}-session"
+        }
     }
 }

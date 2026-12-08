@@ -5,7 +5,10 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.jan.supabase.annotations.SupabaseInternal
+import io.github.jan.supabase.auth.createDefaultSettingsKey
 import io.github.jan.supabase.auth.user.UserSession
+import io.github.jan.supabase.createSupabaseClient
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -90,9 +93,15 @@ class EncryptedSessionManagerTest {
         assertFalse(onDisk().contains("access_token"))
     }
 
+    // Checked against the library itself, which keeps the URL without its scheme:
+    // a key worked out by hand missed the session on a real phone.
     @Test
-    fun `the supabase-kt key is the one its default session manager used`() {
-        assertEquals("sb-https:--abc-supabase-co-session", legacyKey)
+    @OptIn(SupabaseInternal::class)
+    fun `the plain session is looked for under the key supabase-kt itself gave it`() {
+        val client = createSupabaseClient("https://abc.supabase.co", "publishable-key") {}
+
+        assertEquals(createDefaultSettingsKey(client.supabaseUrl) + "-session", legacyKey)
+        assertEquals("sb-abc-supabase-co-session", legacyKey)
     }
 
     @Test
