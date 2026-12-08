@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -72,8 +74,12 @@ fun AppLockCard(enabled: Boolean, available: Boolean, onToggle: (Boolean) -> Uni
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
+        // One switch, with its words: the whole row toggles, and TalkBack reads
+        // the title with the switch's state rather than an unnamed switch.
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .toggleable(value = enabled, enabled = available || enabled, role = Role.Switch, onValueChange = onToggle)
+                .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -86,7 +92,7 @@ fun AppLockCard(enabled: Boolean, available: Boolean, onToggle: (Boolean) -> Uni
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = enabled, onCheckedChange = onToggle, enabled = available || enabled)
+            Switch(checked = enabled, onCheckedChange = null, enabled = available || enabled)
         }
     }
 }
