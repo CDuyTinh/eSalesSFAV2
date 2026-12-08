@@ -77,7 +77,10 @@ jobs:
       # app/src/screenshots, once screenshots.yml has recorded them. Run on its
       # own, exactly as that workflow records: drawn after the rest of the suite,
       # in the same JVM, a picture came out differently.
+      # Skipped for a push whose last commit says [record screenshots]: the
+      # pictures are being drawn again on purpose (screenshots.yml).
       - name: Screenshots
+        if: ${{ !contains(github.event.head_commit.message, '[record screenshots]') }}
         run: |
           set -o pipefail
           if ls app/src/screenshots/*.png > /dev/null 2>&1; then

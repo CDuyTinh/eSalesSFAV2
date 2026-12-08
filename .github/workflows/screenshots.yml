@@ -4,17 +4,21 @@ name: Record screenshots
 # drawn here, on Linux: Robolectric's native graphics will not load on a Windows
 # machine with Smart App Control on.
 #
-# Runs by hand after a deliberate change to a screen (Actions > Record
-# screenshots > Run workflow), and by itself on a push to main that touches the
-# screenshot tests while no pictures exist yet. It is the one workflow allowed to
-# write to the repository: it commits the pictures, and nothing else.
+# Records after a deliberate change to a screen: by hand (Actions > Record
+# screenshots > Run workflow), or by itself on a push to main whose last commit
+# says [record screenshots] in its message, which also tells android.yml not to
+# compare that push against the pictures being replaced. A push also records
+# when no pictures exist yet. It is the one workflow allowed to write to the
+# repository: it commits the pictures, and nothing else.
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    # The tests, the libraries that draw them, and this file. On a push it only
-    # records while there are no pictures, so a run it did not need ends at once.
+    # What draws the screens, the tests and the libraries that draw them, and
+    # this file. A push records only when asked to or when there are no
+    # pictures, so a run it did not need ends at once.
     paths:
+      - '**/src/main/**'
       - 'app/src/test/java/**/screenshots/**'
       - 'app/build.gradle.kts'
       - 'gradle/libs.versions.toml'
@@ -36,15 +40,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # By hand: always. On a push: only to create the first pictures, never to
-      # overwrite ones a test is meant to compare against.
+      # By hand: always. On a push: when its last commit asks for it, or to
+      # create the first pictures; otherwise never, so nothing overwrites a
+      # picture a test is meant to compare against by accident.
       - name: Anything to record?
         id: need
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! ls app/src/screenshots/*.png > /dev/null 2>&1; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || ! ls app/src/screenshots/*.png > /dev/null 2>&1; then
+            echo "record=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$MESSAGE" == *"[record screenshots]"* ]]; then
             echo "record=true" >> "$GITHUB_OUTPUT"
           else
-            echo "The pictures exist; run this workflow by hand to record them again."
+            echo "The pictures exist; say [record screenshots] in a commit message, or run this by hand, to record them again."
           fi
 
       - uses: actions/setup-java@v4
