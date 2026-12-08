@@ -35,7 +35,6 @@ interface Body {
   photo_path?: string | null;
   /** The phone marked the punch's fix as coming from a mock location app. */
   mock_location?: boolean;
-}| null;
 }
 
 Deno.serve(handler(async (req, db) => {
