@@ -335,10 +335,14 @@ private const val STAGGER_MS = 50L
  * later, or drawn again after the list already arrived, just appears. The
  * wait is scaled with the system animation setting like the animation itself,
  * so with animations off the cards appear together at once.
+ *
+ * Not in a preview: there the cards are drawn as they end up. A screenshot
+ * test caught a card part-way in on one run and not the next.
  */
 @Composable
 private fun Modifier.staggeredEntrance(index: Int, play: Boolean): Modifier {
-    val animate = remember { play && index < STAGGER_MAX }
+    val inspecting = LocalInspectionMode.current
+    val animate = remember { play && index < STAGGER_MAX && !inspecting }
     if (!animate) return this
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
