@@ -74,6 +74,9 @@ import java.time.format.DateTimeFormatter
  *
  * What is asked depends on the report: one day for the day's activities, one
  * month for the month's sales, a from–to range for the other four.
+ *
+ * [today] bounds what may be picked and dates the presets ("Today", "Last 7
+ * days"); a preview passes a fixed day, so its picture does not change daily.
  */
 @Composable
 internal fun ReportFilterScreen(
@@ -85,10 +88,10 @@ internal fun ReportFilterScreen(
     onApplyDate: (LocalDate) -> Unit,
     onApplyMonth: (LocalDate) -> Unit,
     onApplyWindow: (ReportWindow) -> Unit,
+    today: LocalDate = LocalDate.now(),
 ) {
     BackHandler(onBack = onDismiss)
 
-    val today = LocalDate.now()
     var draftDate by rememberSaveable { mutableStateOf(date) }
     var draftMonth by rememberSaveable { mutableStateOf(month.withDayOfMonth(1)) }
     var draftFrom by rememberSaveable { mutableStateOf(window.fromDate) }
@@ -422,9 +425,10 @@ private fun WindowFilterPreview() {
     MyeSalesTheme {
         ReportFilterScreen(
             kind = ReportKind.ORDERS,
-            date = LocalDate.now(),
-            month = LocalDate.now(),
-            window = ReportWindow.thisMonth(),
+            date = PREVIEW_DAY,
+            month = PREVIEW_DAY,
+            window = ReportWindow.thisMonth(PREVIEW_DAY),
+            today = PREVIEW_DAY,
             onDismiss = {},
             onApplyDate = {},
             onApplyMonth = {},
@@ -439,9 +443,10 @@ private fun MonthFilterPreview() {
     MyeSalesTheme {
         ReportFilterScreen(
             kind = ReportKind.SALES,
-            date = LocalDate.now(),
-            month = LocalDate.now(),
-            window = ReportWindow.thisMonth(),
+            date = PREVIEW_DAY,
+            month = PREVIEW_DAY,
+            window = ReportWindow.thisMonth(PREVIEW_DAY),
+            today = PREVIEW_DAY,
             onDismiss = {},
             onApplyDate = {},
             onApplyMonth = {},
@@ -449,3 +454,6 @@ private fun MonthFilterPreview() {
         )
     }
 }
+
+/** The day the previews are drawn on: fixed, so a screenshot comes out the same on any day. */
+private val PREVIEW_DAY: LocalDate = LocalDate.of(2026, 12, 7)
