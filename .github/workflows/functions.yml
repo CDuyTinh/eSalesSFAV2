@@ -1,0 +1,39 @@
+name: Edge Functions
+
+# The Edge Functions are deployed from a laptop, and a deploy only bundles them:
+# it does not type-check, and nothing ran their tests. This does both for the
+# functions that have tests, on every change to them.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/functions.yml'
+  pull_request:
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/functions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Type-check and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # Hỏi nhanh (mgr-ask): the loop that talks to the model, with a scripted one.
+      - name: Type-check mgr-ask
+        run: deno check supabase/functions/mgr-ask/index.ts
+
+      - name: Test mgr-ask
+        run: deno test --no-lock supabase/functions/mgr-ask/
