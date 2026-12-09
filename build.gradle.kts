@@ -106,7 +106,7 @@ kover {
         // but not slip: the app as a whole, and the business rules on their own
         // (set in :domain below).
         verify {
-            rule("Whole app") { minBound(10) }
+            rule("Whole app") { minBound(32) }
         }
     }
 }
