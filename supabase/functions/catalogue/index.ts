@@ -25,7 +25,7 @@
 // with no signal, which is the situation it was built for.
 // =============================================================================
 
-import { handler, json, readAll } from "../_shared/client.ts";
+import { handler, json, readAll, typed } from "../_shared/client.ts";
 
 const PRODUCT_COLUMNS =
   "id,code,name,base_uom,vat_basis_points,barcode,category:category_id(name,sort_order)";
@@ -66,6 +66,7 @@ Deno.serve(handler(async (_req, db) => {
         .eq("is_active", true)
         .order("code")
         .range(from, to)
+        .then((r) => typed<ProductRow[]>(r))
     ),
     readAll<UomRow>((from, to) =>
       db.from("product_uom")
@@ -73,6 +74,7 @@ Deno.serve(handler(async (_req, db) => {
         .order("product_id")
         .order("sort_order")
         .range(from, to)
+        .then((r) => typed<UomRow[]>(r))
     ),
     readAll((from, to) =>
       db.from("price_list")

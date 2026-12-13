@@ -97,6 +97,21 @@ export function unwrap<T>(
 }
 
 /**
+ * A result typed as PostgREST shapes it, where supabase-js cannot tell.
+ *
+ * Without types generated from the schema, supabase-js reads every embedded
+ * relation as a list (it cannot tell a many-to-one from a one-to-many), and
+ * some select strings it cannot read at all. PostgREST returns one object, or
+ * null, for a many-to-one such as `customer:customer_id(name)`; the caller says
+ * so here, which changes nothing at run time.
+ */
+export function typed<T>(
+  result: { data: unknown; error: { message: string } | null },
+): { data: T | null; error: { message: string } | null } {
+  return { data: result.data as T | null, error: result.error };
+}
+
+/**
  * Reads every row of a query in pages.
  *
  * PostgREST caps a single response, so a catalogue that outgrows that cap would

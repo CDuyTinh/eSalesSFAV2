@@ -15,7 +15,7 @@
 // before they stand in the depot pressing a button that will be refused.
 // =============================================================================
 
-import { handler, HttpError, json, unwrap, currentSalespersonId } from "../_shared/client.ts";
+import { currentSalespersonId, handler, HttpError, json, typed, unwrap } from "../_shared/client.ts";
 
 interface Me {
   id: string;
@@ -40,11 +40,11 @@ Deno.serve(handler(async (req, db) => {
   const date = new URL(req.url).searchParams.get("date");
   if (!date) throw new HttpError(400, "date is required");
 
-  const me = (unwrap(
+  const me = unwrap(typed<Me[]>(
     await db
       .from("salesperson")
       .select("id, branch:branch_id (id, code, name, address, lat, lng)").eq("id", await currentSalespersonId(db)),
-  ) as Me[])[0];
+  ))[0];
 
   if (!me) throw new HttpError(403, "no salesperson is linked to this account");
   if (!me.branch) throw new HttpError(409, "this account has no branch to clock in at");

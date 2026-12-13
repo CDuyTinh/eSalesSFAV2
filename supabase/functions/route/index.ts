@@ -13,7 +13,7 @@
 // database rather than in whichever layer happens to be asking.
 // =============================================================================
 
-import { handler, HttpError, json, unwrap, currentSalespersonId } from "../_shared/client.ts";
+import { currentSalespersonId, handler, HttpError, json, typed, unwrap } from "../_shared/client.ts";
 
 // channel_id and shop_type_id come along because the must-stock lists are scoped
 // by them: the stock screen resolves which SKUs are required from the outlet's own
@@ -118,7 +118,7 @@ Deno.serve(handler(async (req, db) => {
       // Every week, or this week of the 4-week cycle.
       .or(`visit_weeks.eq.{},visit_weeks.cs.{${cycleWeek}}`)
       .order("visit_order", { ascending: true })
-      .then((r) => unwrap(r) as RouteRow[]),
+      .then((r) => unwrap(typed<RouteRow[]>(r))),
     db
       .from("visit")
       .select(VISIT_COLUMNS)
@@ -143,7 +143,7 @@ Deno.serve(handler(async (req, db) => {
       .eq("is_active", true)
       .eq("created_by_salesperson_id", meId)
       .order("created_at", { ascending: true })
-      .then((r) => unwrap(r) as Customer[]),
+      .then((r) => unwrap(typed<Customer[]>(r))),
   ]);
 
   // A shop may be called on more than once in a day, so a stop is no longer one

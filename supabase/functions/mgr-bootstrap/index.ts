@@ -12,7 +12,7 @@
 // refusing them is the app's job, so the reason it shows is a precise one.
 // =============================================================================
 
-import { handler, HttpError, json, unwrap } from "../_shared/client.ts";
+import { handler, HttpError, json, typed, unwrap } from "../_shared/client.ts";
 
 const STAFF_COLUMNS =
   "id,code,full_name,position,branch_id,phone,supervisor_id," +
@@ -34,7 +34,7 @@ Deno.serve(handler(async (_req, db) => {
 
   const [me, settings, rejectReasons] = await Promise.all([
     db.from("salesperson").select(STAFF_COLUMNS)
-      .eq("user_id", auth.user.id).maybeSingle().then(unwrap),
+      .eq("user_id", auth.user.id).maybeSingle().then((r) => unwrap(typed<Staff>(r))),
     db.from("app_setting").select("key,value").then(unwrap),
     // Offered as chips when refusing; the note stays free text.
     db.from("reason_code").select("name")

@@ -13,7 +13,7 @@
 // somehow already completed.
 // =============================================================================
 
-import { handler, HttpError, json, unwrap, currentSalespersonId } from "../_shared/client.ts";
+import { currentSalespersonId, handler, HttpError, json, typed, unwrap } from "../_shared/client.ts";
 
 interface Body {
   /** Chosen by the app, so the check-in photo can be filed under it first. */
@@ -60,12 +60,12 @@ Deno.serve(handler(async (req, db) => {
   // pass this check. That is exactly what the index is for — one of them then
   // fails on it, which is the correct outcome and not one worth a lock to reach
   // more gracefully.
-  const open = unwrap(
+  const open = unwrap(typed<{ id: string; customer: { name: string } | null }[]>(
     await db.from("visit")
       .select("id,customer:customer_id(name)")
       .eq("visit_date", visitDate)
       .eq("status", "in_progress"),
-  ) as { id: string; customer: { name: string } | null }[];
+  ));
 
   if (open.length > 0) {
     const name = open[0].customer?.name ?? "một khách hàng khác";
