@@ -1,0 +1,84 @@
+# The README's demo: a rep's minute in the app, read only, paced for a person to
+# follow. The promotions running for the rep's outlets, one of them in full,
+# then a month's sales. Nothing is written: no clock-in, no check-in, no order.
+#
+# Recorded and turned into docs/demo.gif by scripts/record-demo.sh, on a phone
+# where the app is signed in as a rep. The demo data's busy months are August
+# to October 2026, so the report is October's; the recording starts on Prepare
+# rather than Overview, whose figures are today's.
+#
+# Each command takes the phone a second or two, which paces the flow; where a
+# screen should stay longer, a pause is a wait for a label that never appears,
+# marked optional so that running out of time is not a failure (Maestro has no
+# sleep).
+appId: com.tinhcd.myesalessfa
+name: README demo (read only)
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "Tổng quan|Overview"
+    timeout: 20000
+- tapOn:
+    id: "tab_PREPARATION"
+- extendedWaitUntil:
+    visible: "Chương trình khuyến mãi|Promotions"
+    timeout: 10000
+
+- startRecording: demo
+- extendedWaitUntil:
+    visible: "__pause__"
+    timeout: 1000
+    optional: true
+
+# Promotions: what runs for the rep's outlets, and one programme's rules,
+# unfolded in place.
+- tapOn: "Chương trình khuyến mãi|Promotions"
+- extendedWaitUntil:
+    visible: ".*(chương trình đang chạy|programmes running).*"
+    timeout: 15000
+- tapOn:
+    text: "Xem chi tiết|View details"
+    index: 1
+- extendedWaitUntil:
+    visible: "__pause__"
+    timeout: 2500
+    optional: true
+- back
+# Still in this app (back lands on Overview): one back too many would leave it,
+# and the next taps would go to whatever app was open before.
+- extendedWaitUntil:
+    visible: "Chuẩn bị|Prepare"
+    timeout: 5000
+
+# Reports: October's sales, by customer and product.
+- tapOn:
+    id: "tab_OTHER"
+- tapOn: "Báo cáo|Reports"
+- tapOn: "Doanh số tháng|Sales this month"
+- tapOn: "Bộ lọc|Filters"
+- tapOn: "Th 10|Oct"
+- tapOn: "Áp dụng|Apply"
+- extendedWaitUntil:
+    visible: ".*(10/2026|October 2026).*"
+    timeout: 15000
+- swipe:
+    start: 50%, 80%
+    end: 50%, 35%
+    duration: 1200
+- swipe:
+    start: 50%, 80%
+    end: 50%, 35%
+    duration: 1200
+- extendedWaitUntil:
+    visible: "__pause__"
+    timeout: 1500
+    optional: true
+- stopRecording
+
+# Leave the app as it was found: on Overview.
+- back
+- back
+- tapOn:
+    id: "tab_DASH_BOARD"
+    optional: true

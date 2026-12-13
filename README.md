@@ -19,6 +19,12 @@ Kotlin · Jetpack Compose · Hilt · Coroutines/Flow · Room · Retrofit · Supa
 | **More** | Reports (daily activity, monthly sales, orders, SKU, programmes, work results), receivables, new-customer registration, programme sign-ups, notifications, account (appearance, language, password) |
 
 <p>
+  <img src="docs/demo.gif" width="300" alt="A rep's minute in the app: the promotions running for their outlets, one unfolded, then October's sales by customer">
+</p>
+
+*A real phone against the real backend: the promotions running for the rep's outlets, one of them unfolded, then October's sales by customer. Played by a read-only Maestro flow ([`.maestro/demo.yaml`](.maestro/demo.yaml)) and turned into this GIF by [`scripts/record-demo.sh`](scripts/record-demo.sh), which crops the phone's own bars away.*
+
+<p>
   <img src="app/src/screenshots/DashboardScreen_Dashboard.png" width="200" alt="Overview">
   <img src="app/src/screenshots/RouteScreen_Route_dark.png" width="200" alt="Today's route, dark theme">
   <img src="app/src/screenshots/CustomerHubScreen_CustomerHub.png" width="200" alt="An outlet">
