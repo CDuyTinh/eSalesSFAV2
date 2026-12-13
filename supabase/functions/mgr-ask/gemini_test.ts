@@ -1,7 +1,7 @@
 // deno test supabase/functions/mgr-ask
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
 import { HttpError } from "../_shared/client.ts";
-import type { ModelRequest } from "./agent.ts";
+import type { Content, ModelRequest } from "./agent.ts";
 import { gemini } from "./gemini.ts";
 
 const REQUEST: ModelRequest = {
@@ -23,7 +23,7 @@ function server(status: number, body: unknown) {
 }
 
 Deno.test("the key goes in a header, never in the address, and the model's turn comes back", async () => {
-  const turn = { role: "model", parts: [{ text: "48,6 triệu đ." }] };
+  const turn: Content = { role: "model", parts: [{ text: "48,6 triệu đ." }] };
   const { asked, fetchFn } = server(200, { candidates: [{ content: turn }] });
 
   const reply = await gemini("secret-key", "gemini-test", fetchFn)(REQUEST);
@@ -57,4 +57,17 @@ Deno.test("the model's troubles reach the app as statuses it words differently",
     const error = await assertRejects(() => gemini("k", "m", fetchFn)(REQUEST), HttpError);
     assertEquals(error.status, expected, `${status} ${JSON.stringify(body)}`);
   }
+});
+
+Deno.test("a turn that takes too long is given up on, and no connection is told apart", async () => {
+  const hanging = ((_url: string | URL | Request, init?: RequestInit) =>
+    new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+    })) as typeof fetch;
+  const offline = (() => Promise.reject(new TypeError("dns error"))) as typeof fetch;
+
+  const slow = await assertRejects(() => gemini("k", "m", hanging, 10)(REQUEST), HttpError);
+  const unreachable = await assertRejects(() => gemini("k", "m", offline)(REQUEST), HttpError);
+
+  assertEquals([slow.status, unreachable.status], [504, 502]);
 });

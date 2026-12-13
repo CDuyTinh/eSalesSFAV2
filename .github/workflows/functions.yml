@@ -36,4 +36,14 @@ jobs:
         run: deno check supabase/functions/mgr-ask/index.ts
 
       - name: Test mgr-ask
-        run: deno test --no-lock supabase/functions/mgr-ask/
+        shell: bash
+        env:
+          NO_COLOR: '1'
+        run: |
+          set -o pipefail
+          deno test --no-lock supabase/functions/mgr-ask/ 2>&1 | tee deno-test.log || {
+            # A job's log needs a GitHub login to read; annotations do not, so the
+            # lines that say what failed are raised as errors on the run.
+            grep -E "^error|FAILED|ERRORS|=> |Error:|leak|^\s+at " deno-test.log | head -30 | sed 's/^/::error::/'
+            exit 1
+          }
