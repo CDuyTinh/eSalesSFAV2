@@ -1,8 +1,8 @@
 name: Edge Functions
 
 # The Edge Functions are deployed from a laptop, and a deploy only bundles them:
-# it does not type-check, and nothing ran their tests. This does both for the
-# functions that have tests, on every change to them.
+# it does not type-check, and nothing ran their tests. This type-checks every
+# function and runs the tests there are, on every change to the functions.
 on:
   push:
     branches: [main]
@@ -31,11 +31,37 @@ jobs:
         with:
           deno-version: v2.x
 
-      # Hỏi nhanh (mgr-ask): the loop that talks to the model, with a scripted one.
-      - name: Type-check mgr-ask
-        run: deno check supabase/functions/mgr-ask/index.ts
+      # All of them in one go, so one run lists every error. A job's log needs a
+      # GitHub login to read and annotations do not, so the errors are raised as
+      # annotations too: a line each (function/file:line:col, code, message), in
+      # batches, since a step shows ten at most.
+      - name: Type-check every function
+        shell: bash
+        env:
+          NO_COLOR: '1'
+        run: |
+          set -o pipefail
+          deno check supabase/functions/*/index.ts 2>&1 | tee deno-check.log || {
+            awk '
+              /TS[0-9]+ \[ERROR\]/ { msg = substr($0, index($0, "TS")); next }
+              msg != "" && /at file:\/\// {
+                loc = $0; sub(/.*\/supabase\/functions\//, "", loc)
+                print loc "  " msg; msg = ""
+              }' deno-check.log > errors.txt
+            # If the format was not recognised, the end of the log will do.
+            [ -s errors.txt ] || tail -n 40 deno-check.log > errors.txt
+            echo "$(wc -l < errors.txt) line(s) of errors"
+            split -l 20 errors.txt batch.
+            for b in batch.*; do
+              echo "::error title=deno check::$(sed -e 's/%/%25/g' "$b" | awk '{printf "%s%%0A", $0}')"
+            done
+            exit 1
+          }
 
+      # Hỏi nhanh (mgr-ask): the loop that talks to the model, with a scripted one,
+      # and its Gemini client. Run whether or not the type-check passed.
       - name: Test mgr-ask
+        if: success() || failure()
         shell: bash
         env:
           NO_COLOR: '1'
