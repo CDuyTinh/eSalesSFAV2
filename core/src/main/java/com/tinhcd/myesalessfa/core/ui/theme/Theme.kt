@@ -1,6 +1,7 @@
 package com.tinhcd.myesalessfa.core.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -21,7 +22,11 @@ import androidx.compose.ui.unit.sp
 // in sunlight and identical on every device, which dynamic colour cannot promise.
 private val BrandBlue = Color(0xFF00549F)
 private val BrandBlueDark = Color(0xFF003C73)
-private val BrandBlueLight = Color(0xFF4C7FC4)
+
+// Light enough that the dark scheme's near-black ink on a button clears 4.5:1,
+// and so does the blue itself as text on the dark surface; 0xFF4C7FC4 managed
+// neither (3.9 and 4.1).
+private val BrandBlueLight = Color(0xFF7DAAE6)
 private val Accent = Color(0xFFF57C00)
 private val Danger = Color(0xFFC62828)
 
@@ -31,7 +36,8 @@ private val LightColors = lightColorScheme(
     primaryContainer = Color(0xFFD5E3F5),
     onPrimaryContainer = BrandBlueDark,
     secondary = Accent,
-    onSecondary = Color.White,
+    // Dark ink, as in the dark scheme: white on this orange is 2.7:1.
+    onSecondary = Color(0xFF3A1D00),
     error = Danger,
     // Spelled out rather than left to Material's default, which is tinted from a
     // seed colour this scheme does not have. An error a rep has to read in
@@ -133,13 +139,17 @@ data class StatusColors(
     val onInfoContainer: Color,
 )
 
+// Deep enough to be read as text: each clears 4.5:1 on white, under white on a
+// filled badge, and on its own 12% wash over the background, which is how a
+// status pill draws. The brighter green, amber and grey this began with fell
+// to 1.9-3.2:1 as words.
 private val LightStatus = StatusColors(
-    success = Color(0xFF04A489),
-    warning = Color(0xFFF5A202),
-    danger = Color(0xFFD5262B),
+    success = Color(0xFF0F6E56),
+    warning = Color(0xFFA14E00),
+    danger = Color(0xFFB71C1C),
     info = Color(0xFF2D2DFE),
     accent = Color(0xFF5C00D4),
-    neutral = Color(0xFF8A8A93),
+    neutral = Color(0xFF5F5F6B),
     onStatus = Color.White,
     successContainer = Color(0xFFE6F4EA),
     onSuccessContainer = Color(0xFF1E7B34),
@@ -184,10 +194,13 @@ fun MyeSalesTheme(
         LocalBrandColors provides if (darkTheme) DarkBrand else LightBrand,
         LocalStatusColors provides if (darkTheme) DarkStatus else LightStatus,
     ) {
-        MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
-            typography = AppTypography,
-            content = content,
-        )
+        val colors = if (darkTheme) DarkColors else LightColors
+        MaterialTheme(colorScheme = colors, typography = AppTypography) {
+            // Text outside any Surface sits on the window, which is the
+            // background colour, so it takes the background's ink. Left to
+            // Material, it would be black, which in the dark theme vanished
+            // into the background ("No orders yet" on a customer with none).
+            CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
+        }
     }
 }

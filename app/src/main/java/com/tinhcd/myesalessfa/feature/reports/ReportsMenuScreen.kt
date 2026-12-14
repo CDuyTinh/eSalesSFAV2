@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,10 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -43,6 +44,7 @@ import coil3.svg.SvgDecoder
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import kotlin.math.roundToInt
 
 /**
  * The report menu — six named reports, one tap each.
@@ -112,7 +114,7 @@ private fun ReportTile(kind: ReportKind, onClick: () -> Unit) {
     }
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().aspectRatio(1.2f),
+        modifier = Modifier.fillMaxWidth().atLeastAspect(TILE_RATIO),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
@@ -127,12 +129,26 @@ private fun ReportTile(kind: ReportKind, onClick: () -> Unit) {
                 stringResource(kind.label),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
     }
 }
+
+/**
+ * [ratio] times as wide as it is tall, or taller when its content needs it:
+ * at 200% font a label's second line was cut off by a tile held to its shape.
+ */
+private fun Modifier.atLeastAspect(ratio: Float) = layout { measurable, constraints ->
+    val shortest = (constraints.maxWidth / ratio).roundToInt().coerceAtMost(constraints.maxHeight)
+    val placeable = measurable.measure(constraints.copy(minHeight = shortest))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
+
+/** Wide to tall, as the legacy's tiles are. */
+private const val TILE_RATIO = 1.2f
 
 /** The legacy app's picture for each report (assets/report, from its assets/images). */
 private fun illustrationFor(kind: ReportKind): String = when (kind) {

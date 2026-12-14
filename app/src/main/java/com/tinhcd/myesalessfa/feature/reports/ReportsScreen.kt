@@ -1509,7 +1509,7 @@ private fun WorkResultTab(
                         report.completionRate?.let {
                             PercentPill(
                                 percent = (it * 100).toInt(),
-                                color = Kpi.Green.first(),
+                                color = Kpi.ink(Kpi.Green),
                             )
                         }
                     }

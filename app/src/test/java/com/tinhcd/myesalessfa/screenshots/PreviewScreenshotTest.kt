@@ -7,6 +7,7 @@ import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.background
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.fontScale
 import com.github.takahirom.roborazzi.inspectionMode
 import com.github.takahirom.roborazzi.locale
 import com.github.takahirom.roborazzi.size
@@ -30,7 +31,8 @@ import java.util.concurrent.TimeUnit
  * is recorded again, so it shows up in review as a changed image.
  *
  * Drawn as the previews are written, light and in Vietnamese, on a phone-sized
- * screen. The screens a rep sees most are drawn twice more: dark, and in English.
+ * screen. The screens a rep sees most are drawn three times more: dark, in English,
+ * and with the font at 200%, the largest Android offers.
  *
  * Record:  ./gradlew :app:recordRoborazziDebug     (CI does: see screenshots.yml)
  * Compare: ./gradlew :app:verifyRoborazziDebug
@@ -73,6 +75,7 @@ class PreviewScreenshotTest(private val shot: Shot) {
             .background(showBackground = info.showBackground, backgroundColor = info.backgroundColor)
             .locale(shot.variant.locale)
             .uiMode(nightMode or Configuration.UI_MODE_TYPE_NORMAL)
+            .apply { if (shot.variant.fontScale != 1f) fontScale(shot.variant.fontScale) }
             .inspectionMode(true)
             .addOption(SettleAnimations)
             .build()
@@ -99,10 +102,13 @@ class PreviewScreenshotTest(private val shot: Shot) {
         override fun toString() = name
     }
 
-    enum class Variant(val suffix: String, val locale: String, val dark: Boolean) {
+    enum class Variant(val suffix: String, val locale: String, val dark: Boolean, val fontScale: Float = 1f) {
         AS_WRITTEN("", "vi", dark = false),
         DARK("_dark", "vi", dark = true),
         ENGLISH("_en", "en", dark = false),
+
+        // Vietnamese, whose words run longer than the English ones.
+        LARGE_FONT("_font200", "vi", dark = false, fontScale = 2f),
     }
 
     /**
@@ -120,7 +126,7 @@ class PreviewScreenshotTest(private val shot: Shot) {
     }
 
     companion object {
-        /** Sign-in, Overview, the route and the account screen: light, dark and English. */
+        /** Sign-in, Overview, the route and the account screen: light, dark, English and at 200% font. */
         private val IN_EVERY_VARIANT = setOf("LoginPreview", "DashboardPreview", "RoutePreview", "AccountPreview")
 
         @JvmStatic

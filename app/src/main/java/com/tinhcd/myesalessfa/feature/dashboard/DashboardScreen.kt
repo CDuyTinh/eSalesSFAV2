@@ -393,7 +393,7 @@ private fun KpiBlock(
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
-            if (percent != null) PercentPill(percent = percent, color = ramp.first())
+            if (percent != null) PercentPill(percent = percent, color = Kpi.ink(ramp))
         }
 
         // A step below today's revenue on purpose: that figure is the one thing the

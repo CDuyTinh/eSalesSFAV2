@@ -66,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -334,7 +335,10 @@ private fun ShellBottomBar(
                     Text(
                         text = tab.title,
                         style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
+                        // Two lines, so a two-word label in a large font wraps rather than
+                        // losing its second word ("Tổng" for "Tổng quan").
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.primary
@@ -405,18 +409,21 @@ private fun SheetMenu(
             )
         }
 
+        // Three across once the font is large: four leave a word or two a line,
+        // and the labels ended in "…" at 200%.
+        val perRow = if (LocalDensity.current.fontScale >= LARGE_FONT) 3 else 4
         Column(Modifier.padding(vertical = 8.dp)) {
-            tab.children.chunked(4).forEachIndexed { rowIndex, row ->
+            tab.children.chunked(perRow).forEachIndexed { rowIndex, row ->
                 Row(Modifier.fillMaxWidth()) {
                     row.forEachIndexed { column, entry ->
                         MenuTile(
                             entry = entry,
-                            colour = tileColor(rowIndex * 4 + column),
+                            colour = tileColor(rowIndex * perRow + column),
                             onClick = { onSelect(entry) },
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                    repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -499,7 +506,7 @@ private fun MenuTile(entry: MenuEntry, colour: Color, onClick: () -> Unit, modif
             textAlign = TextAlign.Center,
             fontSize = 12.sp,
             lineHeight = 15.sp,
-            maxLines = 2,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
             color = if (entry.implemented) scheme.onSurface else scheme.onSurfaceVariant,
         )
@@ -696,3 +703,6 @@ private fun NotBuiltDialog(label: String, onDismiss: () -> Unit) {
         },
     )
 }
+
+/** The font scale from which the sheets lay three tiles a row rather than four. */
+private const val LARGE_FONT = 1.5f

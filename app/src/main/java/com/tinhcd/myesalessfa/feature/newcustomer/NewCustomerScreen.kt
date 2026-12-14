@@ -57,6 +57,7 @@ import com.tinhcd.myesalessfa.core.ui.PrimaryButton
 import com.tinhcd.myesalessfa.core.ui.SkeletonForm
 import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.brand
+import com.tinhcd.myesalessfa.core.ui.theme.status
 import com.tinhcd.myesalessfa.domain.model.CustomerOptions
 import com.tinhcd.myesalessfa.domain.model.NamedRef
 import com.tinhcd.myesalessfa.domain.model.RegisteredCustomer
@@ -298,7 +299,7 @@ private fun PositionLine(state: NewCustomerUiState, onRefresh: () -> Unit) {
     val (text, color) = when {
         state.locating -> stringResource(R.string.sfb_152) to scheme.onSurfaceVariant
         point != null -> stringResource(R.string.sfb_153) to scheme.primary
-        else -> stringResource(R.string.sfb_154) to scheme.secondary
+        else -> stringResource(R.string.sfb_154) to MaterialTheme.status.warning
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -57,8 +57,10 @@ internal fun StepHeader(
         Modifier
             .fillMaxWidth()
             .background(
+                // Lightened only so far: any lighter, and the dimmed subtitle at the
+                // light end falls under 4.5:1.
                 brush = Brush.linearGradient(
-                    listOf(brand.header, lerp(brand.header, Color.White, 0.22f)),
+                    listOf(brand.header, lerp(brand.header, Color.White, 0.12f)),
                 ),
                 shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
             ),
