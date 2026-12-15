@@ -246,8 +246,11 @@ class PreviewContrastTest(private val case: Case) {
             }
             null
         } as Canvas
-        CanvasDrawScope().draw(density, LayoutDirection.Ltr, canvas, size, block)
-        return fill
+        // A block that draws text or a picture needs a real canvas underneath; it
+        // fills nothing this can read, and is taken as painting no background.
+        return runCatching { CanvasDrawScope().draw(density, LayoutDirection.Ltr, canvas, size, block) }
+            .map { fill }
+            .getOrNull()
     }
 
     /** Opacity from Modifier.alpha on the text or anything around it. */

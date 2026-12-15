@@ -53,6 +53,9 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+/** display-ai-score sends photos and gives the model up to 45 s; everything else has 30 s. */
+private const val AI_SCORE_TIMEOUT_S = 90
+
 /**
  * Retrofit against the project's Edge Functions, which is where every data call
  * goes.
@@ -121,6 +124,18 @@ object NetworkModule {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
+        // A display scoring sends its photos and then waits on a model looking at
+        // them; everything else answers in seconds.
+        .addInterceptor { chain ->
+            val slow = chain.request().url.encodedPath.endsWith("/" + DisplayAuditService.AI_SCORE_PATH)
+            val timed = if (slow) {
+                chain.withReadTimeout(AI_SCORE_TIMEOUT_S, TimeUnit.SECONDS)
+                    .withWriteTimeout(AI_SCORE_TIMEOUT_S, TimeUnit.SECONDS)
+            } else {
+                chain
+            }
+            timed.proceed(chain.request())
+        }
         .retryOnConnectionFailure(true)
         .build()
 

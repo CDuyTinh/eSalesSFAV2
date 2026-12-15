@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,8 +58,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,9 +74,13 @@ import com.tinhcd.myesalessfa.core.ui.ButtonPair
 import com.tinhcd.myesalessfa.core.ui.PrimaryButton
 import com.tinhcd.myesalessfa.core.ui.SkeletonList
 import com.tinhcd.myesalessfa.core.ui.formatDong
+import com.tinhcd.myesalessfa.core.ui.theme.MyeSalesTheme
 import com.tinhcd.myesalessfa.core.ui.theme.status
+import com.tinhcd.myesalessfa.domain.model.AiConfidence
+import com.tinhcd.myesalessfa.domain.model.AiDisplayScore
 import com.tinhcd.myesalessfa.domain.model.AuditPhoto
 import com.tinhcd.myesalessfa.domain.model.DisplayProgram
+import com.tinhcd.myesalessfa.domain.model.DraftDisplayAudit
 import java.io.File
 import com.tinhcd.myesalessfa.core.R as CoreR
 
@@ -172,6 +183,8 @@ fun DisplayAuditScreen(
                 onSubmit = viewModel::submit,
                 onBack = back,
                 modifier = Modifier.padding(padding),
+                onAskAi = viewModel::onAskAi,
+                onUseAi = viewModel::onUseAi,
             )
         }
     }
@@ -356,6 +369,8 @@ private fun AuditForm(
     onSubmit: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onAskAi: () -> Unit = {},
+    onUseAi: () -> Unit = {},
 ) {
     val audit = state.audit
 
@@ -435,6 +450,8 @@ private fun AuditForm(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            AiCard(state = state, onAsk = onAskAi, onUse = onUseAi)
 
             OutlinedTextField(
                 value = audit.note,
@@ -684,7 +701,9 @@ private fun PhotoThumbnail(photo: AuditPhoto, onRemove: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.35f))
+                    // Dark enough for white to read at 4.5:1 over the brightest
+                    // photo; at 35% it was 2.4:1 on a white shelf.
+                    .background(Color.Black.copy(alpha = 0.6f))
                     .padding(horizontal = 6.dp, vertical = 3.dp),
             ) {
                 Text(
@@ -807,6 +826,150 @@ private fun StandardCard(program: DisplayProgram) {
                     }
                 }
             }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// A second opinion
+// -----------------------------------------------------------------------------
+
+/**
+ * Once there is a photo of a programme's display, the rep may ask a model to
+ * score it against the level. Its answer waits here and changes nothing until
+ * the rep takes it, and even then the count and the verdict stay theirs to edit:
+ * the model has seen a photograph, the rep is standing at the shelf.
+ */
+@Composable
+private fun AiCard(state: DisplayAuditUiState, onAsk: () -> Unit, onUse: () -> Unit) {
+    val audit = state.audit
+    val program = audit.program ?: return
+    if (audit.photos.isEmpty()) return
+    val score = audit.aiScore
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (score != null) {
+                AiAnswer(score, program.requiredFaces)
+                val taken = audit.countedFaces == score.countedFaces && audit.achieved == score.achieved
+                PrimaryButton(
+                    text = stringResource(R.string.display_ai_use),
+                    onClick = onUse,
+                    enabled = !taken,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (state.aiError != null) {
+                Text(state.aiError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+
+            OutlinedButton(
+                onClick = onAsk,
+                enabled = state.canAskAi,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                if (state.aiBusy) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.display_ai_busy))
+                } else {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (score == null) R.string.display_ai_ask else R.string.display_ai_ask_again))
+                }
+            }
+
+            Text(
+                stringResource(R.string.display_ai_caution),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1400)
+@Composable
+private fun DisplayAuditAiPreview() {
+    val program = DisplayProgram(
+        programId = "p1",
+        programCode = "TB2609",
+        programName = "Trưng bày nước ngọt Tết",
+        specification = "Kệ đầu quầy, nhãn quay ra ngoài",
+        levelId = "l1",
+        levelName = "Mức B",
+        requiredFaces = 12,
+        bonusAmount = 300_000,
+        registered = true,
+        registrationStatus = "approved",
+    )
+    val audit = DraftDisplayAudit(
+        visitId = "v1",
+        customerId = "c1",
+        program = program,
+        photos = listOf(AuditPhoto(localPath = "/preview/shelf.jpg", takenAtEpochMs = 0, sizeBytes = 420_000)),
+        aiScore = AiDisplayScore(
+            id = "s1",
+            countedFaces = 11,
+            achieved = false,
+            confidence = AiConfidence.MEDIUM,
+            summary = "Kệ đủ hai sản phẩm, nhưng Cola chỉ có 7 mặt so với 8 mặt yêu cầu.",
+            issues = listOf("Thiếu 1 mặt Cola 330ml"),
+        ),
+    )
+    MyeSalesTheme {
+        AuditForm(
+            state = DisplayAuditUiState(loading = false, page = DisplayAuditPage.AUDIT, audit = audit),
+            onCapture = {},
+            onRemove = {},
+            onNoteChange = {},
+            onCountedFacesChange = {},
+            onAchievedChange = {},
+            onSubmit = {},
+            onBack = {},
+        )
+    }
+}
+
+/**
+ * The model's answer, read out when it arrives: the rep may have pocketed the
+ * phone while the model looked.
+ */
+@Composable
+private fun AiAnswer(score: AiDisplayScore, requiredFaces: Int) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Text(
+            stringResource(R.string.display_ai_counted, score.countedFaces, requiredFaces),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            stringResource(if (score.achieved) R.string.display_ai_met else R.string.display_ai_not_met),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            color = if (score.achieved) MaterialTheme.status.success else MaterialTheme.status.danger,
+        )
+        Text(
+            stringResource(
+                when (score.confidence) {
+                    AiConfidence.HIGH -> R.string.display_ai_confidence_high
+                    AiConfidence.MEDIUM -> R.string.display_ai_confidence_medium
+                    AiConfidence.LOW -> R.string.display_ai_confidence_low
+                },
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (score.summary.isNotBlank()) Text(score.summary, style = MaterialTheme.typography.bodyMedium)
+        score.issues.forEach { issue ->
+            Text("• $issue", style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

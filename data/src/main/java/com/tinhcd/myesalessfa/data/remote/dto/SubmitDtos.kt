@@ -102,6 +102,8 @@ data class DisplayAuditPayload(
     @SerialName("level_id") val levelId: String? = null,
     @SerialName("counted_faces") val countedFaces: Int? = null,
     val achieved: Boolean? = null,
+    /** The model's scoring the rep asked for, which the server checks is theirs. */
+    @SerialName("ai_score_id") val aiScoreId: String? = null,
 )
 
 @Serializable

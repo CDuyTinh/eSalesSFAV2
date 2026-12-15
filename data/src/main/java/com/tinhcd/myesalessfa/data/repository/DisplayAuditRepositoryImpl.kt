@@ -1,13 +1,20 @@
 package com.tinhcd.myesalessfa.data.repository
 
+import com.tinhcd.myesalessfa.data.remote.ai.AiPhotoEncoder
+import com.tinhcd.myesalessfa.data.remote.dto.AiPhotoDto
+import com.tinhcd.myesalessfa.data.remote.dto.AiScoreRequestDto
 import com.tinhcd.myesalessfa.data.remote.dto.AuditPhotoPayload
 import com.tinhcd.myesalessfa.data.remote.dto.DisplayAuditPayload
 import com.tinhcd.myesalessfa.data.remote.dto.DisplayRegistrationPayload
+import com.tinhcd.myesalessfa.data.remote.http.PostgrestException
 import com.tinhcd.myesalessfa.data.remote.http.orThrow
 import com.tinhcd.myesalessfa.data.remote.service.DisplayAuditService
 import com.tinhcd.myesalessfa.data.remote.storage.PhotoUploader
 import com.tinhcd.myesalessfa.data.session.SessionStore
+import com.tinhcd.myesalessfa.domain.AppError
 import com.tinhcd.myesalessfa.domain.DataResult
+import com.tinhcd.myesalessfa.domain.model.AiConfidence
+import com.tinhcd.myesalessfa.domain.model.AiDisplayScore
 import com.tinhcd.myesalessfa.domain.model.DisplayLevelItem
 import com.tinhcd.myesalessfa.domain.model.DisplayLevelOffer
 import com.tinhcd.myesalessfa.domain.model.DisplayProgram
@@ -15,6 +22,8 @@ import com.tinhcd.myesalessfa.domain.model.DisplayProgramOffer
 import com.tinhcd.myesalessfa.domain.model.DisplaySampleImage
 import com.tinhcd.myesalessfa.domain.model.DraftDisplayAudit
 import com.tinhcd.myesalessfa.domain.repository.DisplayAuditRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -36,6 +45,7 @@ class DisplayAuditRepositoryImpl @Inject constructor(
     private val service: DisplayAuditService,
     private val uploader: PhotoUploader,
     private val session: SessionStore,
+    private val aiPhotos: AiPhotoEncoder,
 ) : DisplayAuditRepository {
 
     override suspend fun programs(
@@ -121,6 +131,7 @@ class DisplayAuditRepositoryImpl @Inject constructor(
                 levelId = audit.program?.levelId,
                 countedFaces = audit.countedFaces,
                 achieved = audit.achieved,
+                aiScoreId = audit.aiScore?.id,
             ),
         ).orThrow()
 
@@ -130,6 +141,47 @@ class DisplayAuditRepositoryImpl @Inject constructor(
         audit.photos.forEach { uploader.deleteLocal(it.localPath) }
 
         DataResult.Success(Unit)
+    } catch (e: Exception) {
+        DataResult.Failure(e.toAppError())
+    }
+
+    override suspend fun scoreWithAi(
+        audit: DraftDisplayAudit,
+        language: String,
+    ): DataResult<AiDisplayScore> = try {
+        val program = checkNotNull(audit.program) { "only a programme's display is scored" }
+        // Decoded and re-encoded off the main thread: six photos are a noticeable
+        // fraction of a second on a budget phone.
+        val photos = withContext(Dispatchers.Default) {
+            audit.photos.map { AiPhotoDto(mimeType = "image/jpeg", data = aiPhotos.encode(it.localPath)) }
+        }
+        val dto = service.scoreWithAi(
+            AiScoreRequestDto(
+                visitId = audit.visitId,
+                programId = program.programId,
+                levelId = program.levelId,
+                language = language,
+                photos = photos,
+            ),
+        ).orThrow()
+        DataResult.Success(
+            AiDisplayScore(
+                id = dto.id,
+                countedFaces = dto.countedFaces,
+                achieved = dto.achieved,
+                confidence = when (dto.confidence) {
+                    "high" -> AiConfidence.HIGH
+                    "medium" -> AiConfidence.MEDIUM
+                    else -> AiConfidence.LOW
+                },
+                summary = dto.summary,
+                issues = dto.issues,
+            ),
+        )
+    } catch (e: PostgrestException) {
+        // The status says what kind of trouble it is (off, used up, busy), which
+        // the screen words differently.
+        DataResult.Failure(AppError.Server(e.status, e.message))
     } catch (e: Exception) {
         DataResult.Failure(e.toAppError())
     }

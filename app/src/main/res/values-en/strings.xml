@@ -1048,4 +1048,21 @@
     <string name="minutes_n">%1$d min</string>
     <string name="push_channel">Notifications</string>
     <string name="push_channel_desc">Approvals, plans and targets from your manager</string>
+    <!-- Chấm trưng bày bằng AI -->
+    <string name="display_ai_ask">Ask the AI to score it</string>
+    <string name="display_ai_ask_again">Ask the AI again</string>
+    <string name="display_ai_busy">The AI is looking at the photos…</string>
+    <string name="display_ai_counted">The AI counted %1$d facings, the level asks for %2$d</string>
+    <string name="display_ai_met">The AI thinks it is met</string>
+    <string name="display_ai_not_met">The AI thinks it is not met</string>
+    <string name="display_ai_confidence_low">Low confidence</string>
+    <string name="display_ai_confidence_medium">Medium confidence</string>
+    <string name="display_ai_confidence_high">High confidence</string>
+    <string name="display_ai_use">Use this result</string>
+    <string name="display_ai_caution">The AI can be wrong. The count and the verdict are yours to give.</string>
+    <string name="display_ai_err_off">AI scoring is not turned on</string>
+    <string name="display_ai_err_limit">You have used today\'s AI scorings</string>
+    <string name="display_ai_err_busy">The AI is busy or slow, try again in a few minutes</string>
+    <string name="display_ai_err_forbidden">This visit cannot be scored by the AI</string>
+    <string name="display_ai_err_other">Could not score with the AI, try again</string>
 </resources>

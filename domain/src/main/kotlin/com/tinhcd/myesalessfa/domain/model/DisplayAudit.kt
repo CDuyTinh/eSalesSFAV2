@@ -44,6 +44,13 @@ data class DraftDisplayAudit(
     val countedFaces: Int? = null,
     /** Evaluate: the rep's own yes or no, deliberately not derived from the count. */
     val achieved: Boolean? = null,
+    /**
+     * What the model made of these photos, if the rep asked. A suggestion only:
+     * [countedFaces] and [achieved] stay the rep's, and the audit carries the
+     * scoring beside them. Cleared whenever the photos change, since it was an
+     * answer about the old ones.
+     */
+    val aiScore: AiDisplayScore? = null,
 ) {
     val photoCount: Int get() = photos.size
 
@@ -67,16 +74,34 @@ data class DraftDisplayAudit(
 
     /** Ignored once the ceiling is reached, so no path can slip past it. */
     fun withPhoto(photo: AuditPhoto): DraftDisplayAudit =
-        if (canAddPhoto) copy(photos = photos + photo) else this
+        if (canAddPhoto) copy(photos = photos + photo, aiScore = null) else this
 
     /**
      * Removes a photo the rep rejected. Matched on path because that is what
      * identifies a file on the device — two shots of the same shelf are different
      * photos and both may legitimately be kept.
      */
-    fun withoutPhoto(localPath: String): DraftDisplayAudit =
-        copy(photos = photos.filterNot { it.localPath == localPath })
+    fun withoutPhoto(localPath: String): DraftDisplayAudit {
+        val kept = photos.filterNot { it.localPath == localPath }
+        return if (kept.size == photos.size) this else copy(photos = kept, aiScore = null)
+    }
 }
+
+/**
+ * A model's reading of a display: the facings it counted, whether it thinks the
+ * level is met, how sure it is, and why, in the rep's language. [id] is the
+ * server's record of it, which the audit carries.
+ */
+data class AiDisplayScore(
+    val id: String,
+    val countedFaces: Int,
+    val achieved: Boolean,
+    val confidence: AiConfidence,
+    val summary: String,
+    val issues: List<String>,
+)
+
+enum class AiConfidence { LOW, MEDIUM, HIGH }
 
 /**
  * One display programme this outlet is audited on today.

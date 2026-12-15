@@ -9,6 +9,7 @@ import com.tinhcd.myesalessfa.core.location.LocationProvider
 import com.tinhcd.myesalessfa.core.photo.PhotoStore
 import com.tinhcd.myesalessfa.core.photo.PhotoTarget
 import com.tinhcd.myesalessfa.core.ui.AppStrings
+import com.tinhcd.myesalessfa.domain.AppError
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.AuditPhoto
 import com.tinhcd.myesalessfa.domain.model.DisplayProgram
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -47,7 +49,14 @@ data class DisplayAuditUiState(
     val submitting: Boolean = false,
     val error: String? = null,
     val finished: Boolean = false,
+    /** The model is looking at the photos. */
+    val aiBusy: Boolean = false,
+    /** Why the last scoring did not come back, in the rep's words. */
+    val aiError: String? = null,
 ) {
+    /** A programme's display with at least one photo, and nothing being sent: worth a second opinion. */
+    val canAskAi: Boolean get() = audit.program != null && audit.photoCount > 0 && !aiBusy && !submitting
+
     /** Programmes already scored on this visit — what the list page counts down. */
     val scoredCount: Int get() = programs.count { it.isScored }
 
@@ -139,7 +148,7 @@ class DisplayAuditViewModel @Inject constructor(
     fun onOpenProgram(program: DisplayProgram) {
         discardPhotos()
         _state.update {
-            it.copy(page = DisplayAuditPage.AUDIT, audit = newDraft(program), error = null)
+            it.copy(page = DisplayAuditPage.AUDIT, audit = newDraft(program), error = null, aiError = null)
         }
     }
 
@@ -148,7 +157,7 @@ class DisplayAuditViewModel @Inject constructor(
         if (_state.value.programs.isEmpty()) return
         discardPhotos()
         _state.update {
-            it.copy(page = DisplayAuditPage.PROGRAMS, audit = newDraft(null), error = null)
+            it.copy(page = DisplayAuditPage.PROGRAMS, audit = newDraft(null), error = null, aiError = null)
         }
     }
 
@@ -238,6 +247,50 @@ class DisplayAuditViewModel @Inject constructor(
     fun onAchievedChange(value: Boolean) =
         _state.update { it.copy(audit = it.audit.copy(achieved = value), error = null) }
 
+    /**
+     * Asks a model to score the photos against the level. The answer only fills
+     * the suggestion card; the count and the verdict stay the rep's until they
+     * choose to take it ([onUseAi]). An answer about photos that have changed in
+     * the meantime is dropped, since it is about a shelf the rep no longer shows.
+     */
+    fun onAskAi() {
+        val asked = _state.value
+        if (!asked.canAskAi) return
+        _state.update { it.copy(aiBusy = true, aiError = null, error = null) }
+        viewModelScope.launch {
+            val result = displayAuditRepository.scoreWithAi(asked.audit, Locale.getDefault().language)
+            _state.update { now ->
+                val samePhotos = now.audit.photos == asked.audit.photos
+                when {
+                    result is DataResult.Success && samePhotos ->
+                        now.copy(aiBusy = false, audit = now.audit.copy(aiScore = result.data))
+                    result is DataResult.Failure -> now.copy(aiBusy = false, aiError = aiMessage(result.error))
+                    else -> now.copy(aiBusy = false)
+                }
+            }
+        }
+    }
+
+    /** Takes the model's count and verdict as the rep's own. They can still change either. */
+    fun onUseAi() {
+        val score = _state.value.audit.aiScore ?: return
+        _state.update {
+            it.copy(audit = it.audit.copy(countedFaces = score.countedFaces, achieved = score.achieved))
+        }
+    }
+
+    private fun aiMessage(error: AppError): String = strings(
+        when {
+            error is AppError.Network -> R.string.lg_6
+            error !is AppError.Server -> R.string.display_ai_err_other
+            error.code == HTTP_UNAVAILABLE -> R.string.display_ai_err_off
+            error.code == HTTP_TOO_MANY -> R.string.display_ai_err_limit
+            error.code == HTTP_FORBIDDEN -> R.string.display_ai_err_forbidden
+            error.code == HTTP_BAD_GATEWAY || error.code == HTTP_TIMEOUT -> R.string.display_ai_err_busy
+            else -> R.string.display_ai_err_other
+        },
+    )
+
     fun submit() {
         val current = _state.value
         if (current.submitting || !current.audit.canSubmit) return
@@ -297,5 +350,10 @@ class DisplayAuditViewModel @Inject constructor(
 
     private companion object {
         const val FORM_ID = "display_remark"
+        const val HTTP_FORBIDDEN = 403
+        const val HTTP_TOO_MANY = 429
+        const val HTTP_BAD_GATEWAY = 502
+        const val HTTP_UNAVAILABLE = 503
+        const val HTTP_TIMEOUT = 504
     }
 }

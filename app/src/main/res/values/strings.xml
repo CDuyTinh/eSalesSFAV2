@@ -1052,4 +1052,21 @@
     <string name="minutes_n">%1$d phút</string>
     <string name="push_channel">Thông báo</string>
     <string name="push_channel_desc">Duyệt đơn, kế hoạch và chỉ tiêu từ quản lý</string>
+    <!-- Chấm trưng bày bằng AI -->
+    <string name="display_ai_ask">Nhờ AI chấm thử</string>
+    <string name="display_ai_ask_again">Nhờ AI chấm lại</string>
+    <string name="display_ai_busy">AI đang xem ảnh…</string>
+    <string name="display_ai_counted">AI đếm được %1$d mặt, mức yêu cầu %2$d</string>
+    <string name="display_ai_met">AI cho là đạt</string>
+    <string name="display_ai_not_met">AI cho là không đạt</string>
+    <string name="display_ai_confidence_low">Độ tin cậy thấp</string>
+    <string name="display_ai_confidence_medium">Độ tin cậy trung bình</string>
+    <string name="display_ai_confidence_high">Độ tin cậy cao</string>
+    <string name="display_ai_use">Dùng kết quả này</string>
+    <string name="display_ai_caution">AI có thể nhầm. Số mặt và kết quả cuối cùng là của bạn.</string>
+    <string name="display_ai_err_off">Chấm bằng AI chưa được bật</string>
+    <string name="display_ai_err_limit">Hôm nay bạn đã dùng hết lượt chấm bằng AI</string>
+    <string name="display_ai_err_busy">AI đang bận hoặc trả lời chậm, thử lại sau ít phút</string>
+    <string name="display_ai_err_forbidden">Không chấm bằng AI được cho lượt ghé này</string>
+    <string name="display_ai_err_other">Không chấm bằng AI được, thử lại</string>
 </resources>

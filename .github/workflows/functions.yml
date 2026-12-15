@@ -60,14 +60,14 @@ jobs:
 
       # Hỏi nhanh (mgr-ask): the loop that talks to the model, with a scripted one,
       # and its Gemini client. Run whether or not the type-check passed.
-      - name: Test mgr-ask
+      - name: Test the AI functions (mgr-ask, display-ai-score)
         if: success() || failure()
         shell: bash
         env:
           NO_COLOR: '1'
         run: |
           set -o pipefail
-          deno test --no-lock supabase/functions/mgr-ask/ 2>&1 | tee deno-test.log || {
+          deno test --no-lock supabase/functions/mgr-ask/ supabase/functions/display-ai-score/ 2>&1 | tee deno-test.log || {
             # A job's log needs a GitHub login to read; annotations do not, so the
             # lines that say what failed are raised as errors on the run.
             grep -E "^error|FAILED|ERRORS|=> |Error:|leak|^\s+at " deno-test.log | head -30 | sed 's/^/::error::/'

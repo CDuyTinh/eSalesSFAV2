@@ -1,6 +1,7 @@
 package com.tinhcd.myesalessfa.domain.repository
 
 import com.tinhcd.myesalessfa.domain.DataResult
+import com.tinhcd.myesalessfa.domain.model.AiDisplayScore
 import com.tinhcd.myesalessfa.domain.model.DisplayProgram
 import com.tinhcd.myesalessfa.domain.model.DisplayProgramOffer
 import com.tinhcd.myesalessfa.domain.model.DraftDisplayAudit
@@ -18,6 +19,13 @@ interface DisplayAuditRepository {
      * written second, so a stored audit always has its evidence behind it.
      */
     suspend fun submit(audit: DraftDisplayAudit): DataResult<Unit>
+
+    /**
+     * Asks a model to score [audit]'s photos against its programme's level, in
+     * [language] ("vi" or "en"). Only for a programme, and only once there is a
+     * photo. The answer is a suggestion the rep may take or leave.
+     */
+    suspend fun scoreWithAi(audit: DraftDisplayAudit, language: String): DataResult<AiDisplayScore>
 
     /**
      * Programmes this outlet could still join today. Empty is a real answer: an

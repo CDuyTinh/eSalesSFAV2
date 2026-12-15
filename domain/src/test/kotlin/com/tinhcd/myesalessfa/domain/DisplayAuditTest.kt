@@ -1,9 +1,12 @@
 package com.tinhcd.myesalessfa.domain
 
+import com.tinhcd.myesalessfa.domain.model.AiConfidence
+import com.tinhcd.myesalessfa.domain.model.AiDisplayScore
 import com.tinhcd.myesalessfa.domain.model.AuditPhoto
 import com.tinhcd.myesalessfa.domain.model.DraftDisplayAudit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -103,5 +106,36 @@ class DisplayAuditTest {
             .withPhoto(photo("/b.jpg", size = 310_000))
 
         assertEquals(550_000L, audit.totalSizeBytes)
+    }
+
+    private val score = AiDisplayScore(
+        id = "s1",
+        countedFaces = 11,
+        achieved = false,
+        confidence = AiConfidence.MEDIUM,
+        summary = "Thiếu một mặt",
+        issues = emptyList(),
+    )
+
+    @Test
+    fun `a new photo makes the AI's reading of the old ones stale`() {
+        // The scoring was about the photos the model saw. Another shot of the shelf
+        // is a question it has not answered.
+        val scored = draft().withPhoto(photo("/a.jpg")).copy(aiScore = score)
+        assertNull(scored.withPhoto(photo("/b.jpg")).aiScore)
+    }
+
+    @Test
+    fun `removing a photo drops the reading too, removing nothing keeps it`() {
+        val scored = draft().withPhoto(photo("/a.jpg")).withPhoto(photo("/b.jpg")).copy(aiScore = score)
+        assertNull(scored.withoutPhoto("/a.jpg").aiScore)
+        assertEquals(score, scored.withoutPhoto("/nope.jpg").aiScore)
+    }
+
+    @Test
+    fun `the reading never fills the rep's own count or verdict`() {
+        val scored = draft().withPhoto(photo("/a.jpg")).copy(aiScore = score)
+        assertNull(scored.countedFaces)
+        assertNull(scored.achieved)
     }
 }
