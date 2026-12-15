@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    // Destinations are @Serializable types (navigation/Route.kt).
+    alias(libs.plugins.kotlin.serialization)
     // Reads app/google-services.json (Firebase project esalesv2) for FCM.
     alias(libs.plugins.google.services)
     // Ships the profile :baselineprofile generates (src/release/generated).
@@ -182,6 +184,8 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
+    // SavedStateHandle(route) for ViewModels that read their destination with toRoute().
+    testImplementation(libs.androidx.navigation.testing)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.preview.scanner)

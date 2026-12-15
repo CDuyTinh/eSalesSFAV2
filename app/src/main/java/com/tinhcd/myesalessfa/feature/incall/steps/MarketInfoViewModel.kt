@@ -3,6 +3,7 @@ package com.tinhcd.myesalessfa.feature.incall.steps
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.location.LocationProvider
 import com.tinhcd.myesalessfa.core.photo.PhotoStore
@@ -19,6 +20,7 @@ import com.tinhcd.myesalessfa.domain.model.SupportedSteps
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
 import com.tinhcd.myesalessfa.domain.repository.MarketInfoRepository
 import com.tinhcd.myesalessfa.domain.repository.WorkflowRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -68,8 +70,8 @@ class MarketInfoViewModel @Inject constructor(
     private val locationProvider: LocationProvider,
 ) : ViewModel() {
 
-    private val visitId: String = checkNotNull(savedStateHandle["visitId"])
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
+    private val visitId: String = savedStateHandle.toRoute<Destination.Step>().visitId
+    private val customerId: String = savedStateHandle.toRoute<Destination.Step>().customerId
 
     private val _state = MutableStateFlow(MarketInfoUiState())
     val state: StateFlow<MarketInfoUiState> = _state.asStateFlow()

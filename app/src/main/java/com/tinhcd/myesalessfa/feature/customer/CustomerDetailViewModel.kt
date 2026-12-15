@@ -3,11 +3,13 @@ package com.tinhcd.myesalessfa.feature.customer
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.CustomerInfo
 import com.tinhcd.myesalessfa.domain.repository.CustomerRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +38,7 @@ class CustomerDetailViewModel @Inject constructor(
     private val repository: CustomerRepository,
 ) : ViewModel() {
 
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
+    private val customerId: String = savedStateHandle.toRoute<Destination.Customer>().customerId
 
     private val _state = MutableStateFlow(CustomerDetailUiState())
     val state: StateFlow<CustomerDetailUiState> = _state.asStateFlow()

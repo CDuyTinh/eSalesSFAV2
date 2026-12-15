@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.AppError
@@ -17,6 +18,7 @@ import com.tinhcd.myesalessfa.domain.model.WorkPlanObjectKind
 import com.tinhcd.myesalessfa.domain.model.WorkPlanStatus
 import com.tinhcd.myesalessfa.domain.model.WorkWithCategory
 import com.tinhcd.myesalessfa.domain.repository.WorkPlanRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -115,7 +117,7 @@ class WorkPlanViewModel @Inject constructor(
     // The two legacy menu entries land here with a different scope. An unknown
     // value opens on everything, which is the harmless reading.
     private val opening: WorkPlanScope = runCatching {
-        WorkPlanScope.valueOf(savedStateHandle.get<String>("scope") ?: "ALL")
+        WorkPlanScope.valueOf(savedStateHandle.toRoute<Destination.WorkPlans>().scope)
     }.getOrDefault(WorkPlanScope.ALL)
 
     private val _state = MutableStateFlow(WorkPlanUiState(scope = opening))

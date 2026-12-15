@@ -3,6 +3,7 @@ package com.tinhcd.myesalessfa.feature.incall.steps
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.audio.VoiceRecorder
 import com.tinhcd.myesalessfa.core.location.LocationProvider
@@ -19,6 +20,7 @@ import com.tinhcd.myesalessfa.domain.model.StepConfig
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
 import com.tinhcd.myesalessfa.domain.repository.FeedbackRepository
 import com.tinhcd.myesalessfa.domain.repository.WorkflowRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -72,8 +74,8 @@ class FeedbackViewModel @Inject constructor(
     private val locationProvider: LocationProvider,
 ) : ViewModel() {
 
-    private val visitId: String = checkNotNull(savedStateHandle["visitId"])
-    private val formId: String = checkNotNull(savedStateHandle["formId"])
+    private val visitId: String = savedStateHandle.toRoute<Destination.Step>().visitId
+    private val formId: String = savedStateHandle.toRoute<Destination.Step>().formId
 
     private val _state = MutableStateFlow(FeedbackUiState())
     val state: StateFlow<FeedbackUiState> = _state.asStateFlow()

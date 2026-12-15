@@ -42,7 +42,7 @@ import com.tinhcd.myesalessfa.core.ui.theme.isDark
 import com.tinhcd.myesalessfa.domain.model.SessionState
 import com.tinhcd.myesalessfa.domain.repository.AuthRepository
 import com.tinhcd.myesalessfa.navigation.AppNavHost
-import com.tinhcd.myesalessfa.navigation.Routes
+import com.tinhcd.myesalessfa.navigation.Destination
 import com.tinhcd.myesalessfa.push.PushRoute
 import com.tinhcd.myesalessfa.security.AppLock
 import com.tinhcd.myesalessfa.security.AppLockGate
@@ -217,8 +217,8 @@ class RootViewModel @Inject constructor(
     authRepository: AuthRepository,
 ) : ViewModel() {
 
-    private val _startDestination = MutableStateFlow<String?>(null)
-    val startDestination: StateFlow<String?> = _startDestination.asStateFlow()
+    private val _startDestination = MutableStateFlow<Destination?>(null)
+    val startDestination: StateFlow<Destination?> = _startDestination.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -229,8 +229,8 @@ class RootViewModel @Inject constructor(
             // a wrong explanation. A session with no profile still belongs on the
             // route screen, which says so and offers to retry.
             _startDestination.value = when (authRepository.sessionState.first()) {
-                is SessionState.SignedOut -> Routes.LOGIN
-                is SessionState.SignedIn -> Routes.SHELL
+                is SessionState.SignedOut -> Destination.Login
+                is SessionState.SignedIn -> Destination.Shell
             }
         }
     }

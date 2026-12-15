@@ -1,6 +1,8 @@
 package com.tinhcd.myesalessfa.feature.incall.steps
 
+import android.app.Application
 import androidx.lifecycle.SavedStateHandle
+import androidx.navigation.testing.invoke
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.UiText
 import com.tinhcd.myesalessfa.domain.AppError
@@ -9,6 +11,7 @@ import com.tinhcd.myesalessfa.domain.model.PricedProduct
 import com.tinhcd.myesalessfa.domain.model.PricedUnit
 import com.tinhcd.myesalessfa.domain.model.Product
 import com.tinhcd.myesalessfa.domain.model.SaleUnit
+import com.tinhcd.myesalessfa.domain.model.SupportedSteps
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
 import com.tinhcd.myesalessfa.domain.repository.CustomerRepository
 import com.tinhcd.myesalessfa.domain.repository.OrderRepository
@@ -16,6 +19,7 @@ import com.tinhcd.myesalessfa.domain.repository.SiteStockRepository
 import com.tinhcd.myesalessfa.domain.usecase.GetOrderSuggestionsUseCase
 import com.tinhcd.myesalessfa.domain.usecase.GetVisitCatalogueUseCase
 import com.tinhcd.myesalessfa.domain.usecase.VisitCatalogue
+import com.tinhcd.myesalessfa.navigation.Destination
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -31,6 +35,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Đặt hàng's rules between the product list and the server: a quantity is
@@ -39,6 +46,9 @@ import org.junit.Test
  * moves on to Thông tin đơn hàng.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
+// Robolectric for the Bundle that toRoute() reads the destination's arguments through.
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
 class TakeOrderViewModelTest {
 
     private val can = SaleUnit(uomCode = "PCS", uomName = "Lon", conversionRate = 1, isDefault = true)
@@ -83,7 +93,9 @@ class TakeOrderViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel() = TakeOrderViewModel(
-        savedStateHandle = SavedStateHandle(mapOf("visitId" to "v1", "customerId" to "c1")),
+        savedStateHandle = SavedStateHandle(
+            route = Destination.Step(visitId = "v1", customerId = "c1", formId = SupportedSteps.TAKE_ORDER),
+        ),
         getVisitCatalogue = catalogue,
         getOrderSuggestions = suggestions,
         siteStockRepository = siteStock,

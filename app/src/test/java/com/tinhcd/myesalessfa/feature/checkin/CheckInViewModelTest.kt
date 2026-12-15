@@ -1,6 +1,8 @@
 package com.tinhcd.myesalessfa.feature.checkin
 
+import android.app.Application
 import androidx.lifecycle.SavedStateHandle
+import androidx.navigation.testing.invoke
 import com.tinhcd.myesalessfa.core.location.LocationProvider
 import com.tinhcd.myesalessfa.core.photo.PhotoStore
 import com.tinhcd.myesalessfa.core.ui.AppStrings
@@ -22,6 +24,7 @@ import com.tinhcd.myesalessfa.domain.repository.NfcTagRepository
 import com.tinhcd.myesalessfa.domain.repository.RouteRepository
 import com.tinhcd.myesalessfa.domain.usecase.EvaluateCheckInUseCase
 import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
+import com.tinhcd.myesalessfa.navigation.Destination
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -40,6 +43,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Check-in's rules as the rep meets them: in range it goes straight through,
@@ -50,6 +56,9 @@ import org.junit.Test
  * edges (route, GPS, storage, network) are faked.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
+// Robolectric for the Bundle that toRoute() reads the destination's arguments through.
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
 class CheckInViewModelTest {
 
     private val shop = Customer(
@@ -93,7 +102,7 @@ class CheckInViewModelTest {
         coEvery { location.currentLocation() } returns at
         return CheckInViewModel(
             strings = strings,
-            savedStateHandle = SavedStateHandle(mapOf("customerId" to "c1")),
+            savedStateHandle = SavedStateHandle(route = Destination.CheckIn(customerId = "c1")),
             routeRepository = routes,
             checkInRepository = checkIns,
             configRepository = config,

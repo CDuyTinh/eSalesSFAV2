@@ -3,6 +3,7 @@ package com.tinhcd.myesalessfa.feature.incall.steps
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.UiText
 import com.tinhcd.myesalessfa.core.ui.uiText
@@ -28,6 +29,7 @@ import com.tinhcd.myesalessfa.domain.repository.OrderRepository
 import com.tinhcd.myesalessfa.domain.repository.SiteStockRepository
 import com.tinhcd.myesalessfa.domain.usecase.GetOrderSuggestionsUseCase
 import com.tinhcd.myesalessfa.domain.usecase.GetVisitCatalogueUseCase
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -216,8 +218,8 @@ class TakeOrderViewModel @Inject constructor(
         viewModelScope.launch { minCartons = configRepository.minOrderCartons() }
     }
 
-    private val visitId: String = checkNotNull(savedStateHandle["visitId"])
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
+    private val visitId: String = savedStateHandle.toRoute<Destination.Step>().visitId
+    private val customerId: String = savedStateHandle.toRoute<Destination.Step>().customerId
 
     private val _state = MutableStateFlow(TakeOrderUiState())
     val state: StateFlow<TakeOrderUiState> = _state.asStateFlow()

@@ -3,6 +3,7 @@ package com.tinhcd.myesalessfa.feature.incall.steps
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
@@ -17,6 +18,7 @@ import com.tinhcd.myesalessfa.domain.model.categoryNames
 import com.tinhcd.myesalessfa.domain.model.inScope
 import com.tinhcd.myesalessfa.domain.repository.StockRepository
 import com.tinhcd.myesalessfa.domain.usecase.GetVisitCatalogueUseCase
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -93,8 +95,8 @@ class StockCountViewModel @Inject constructor(
     private val stockRepository: StockRepository,
 ) : ViewModel() {
 
-    private val visitId: String = checkNotNull(savedStateHandle["visitId"])
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
+    private val visitId: String = savedStateHandle.toRoute<Destination.Step>().visitId
+    private val customerId: String = savedStateHandle.toRoute<Destination.Step>().customerId
 
     private val _state = MutableStateFlow(StockCountUiState())
     val state: StateFlow<StockCountUiState> = _state.asStateFlow()

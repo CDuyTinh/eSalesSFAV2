@@ -3,6 +3,7 @@ package com.tinhcd.myesalessfa.feature.customer
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
@@ -12,6 +13,7 @@ import com.tinhcd.myesalessfa.domain.model.LoyaltyProgram
 import com.tinhcd.myesalessfa.domain.model.LoyaltyProgramOffer
 import com.tinhcd.myesalessfa.domain.repository.DisplayAuditRepository
 import com.tinhcd.myesalessfa.domain.repository.LoyaltyRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,14 +63,14 @@ class CustomerProgramsViewModel @Inject constructor(
     private val loyaltyRepository: LoyaltyRepository,
 ) : ViewModel() {
 
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
+    private val customerId: String = savedStateHandle.toRoute<Destination.Customer>().customerId
 
     /**
      * Null outside a visit. The outlet's screen is reachable before check-in —
      * that is most of its value — but a registration belongs to the call it was
      * agreed on, so without one the list is readable and the button is not there.
      */
-    private val visitId: String? = savedStateHandle["visitId"]
+    private val visitId: String? = savedStateHandle.toRoute<Destination.Customer>().visitId
 
     private val _state = MutableStateFlow(CustomerProgramsUiState())
     val state: StateFlow<CustomerProgramsUiState> = _state.asStateFlow()

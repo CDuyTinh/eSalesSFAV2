@@ -3,12 +3,14 @@ package com.tinhcd.myesalessfa.feature.incall.steps
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.StepConfig
 import com.tinhcd.myesalessfa.domain.repository.ConfigRepository
 import com.tinhcd.myesalessfa.domain.repository.WorkflowRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,8 +58,8 @@ class NoteStepViewModel @Inject constructor(
     private val configRepository: ConfigRepository,
 ) : ViewModel() {
 
-    private val visitId: String = checkNotNull(savedStateHandle["visitId"])
-    private val formId: String = checkNotNull(savedStateHandle["formId"])
+    private val visitId: String = savedStateHandle.toRoute<Destination.Step>().visitId
+    private val formId: String = savedStateHandle.toRoute<Destination.Step>().formId
 
     private val _state = MutableStateFlow(NoteStepUiState())
     val state: StateFlow<NoteStepUiState> = _state.asStateFlow()

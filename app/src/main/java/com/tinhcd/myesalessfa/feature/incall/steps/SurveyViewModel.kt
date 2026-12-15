@@ -3,11 +3,13 @@ package com.tinhcd.myesalessfa.feature.incall.steps
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.AppStrings
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.DraftSurvey
 import com.tinhcd.myesalessfa.domain.repository.SurveyRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,15 +42,15 @@ class SurveyViewModel @Inject constructor(
     private val surveyRepository: SurveyRepository,
 ) : ViewModel() {
 
-    private val visitId: String = checkNotNull(savedStateHandle["visitId"])
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
-    private val formId: String = checkNotNull(savedStateHandle["formId"])
+    private val visitId: String = savedStateHandle.toRoute<Destination.Step>().visitId
+    private val customerId: String = savedStateHandle.toRoute<Destination.Step>().customerId
+    private val formId: String = savedStateHandle.toRoute<Destination.Step>().formId
 
     /**
      * Which questionnaire, when the step opened a named one. Null on the plain
      * step route, where the step has only ever had one.
      */
-    private val surveyTypeId: String? = savedStateHandle["surveyTypeId"]
+    private val surveyTypeId: String? = savedStateHandle.toRoute<Destination.Step>().surveyTypeId
 
     private val _state = MutableStateFlow(SurveyUiState())
     val state: StateFlow<SurveyUiState> = _state.asStateFlow()

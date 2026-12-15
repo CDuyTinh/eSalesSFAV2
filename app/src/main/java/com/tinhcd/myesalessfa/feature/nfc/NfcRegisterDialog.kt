@@ -27,6 +27,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.ui.UiText
 import com.tinhcd.myesalessfa.core.ui.theme.status
@@ -34,6 +35,7 @@ import com.tinhcd.myesalessfa.core.ui.uiText
 import com.tinhcd.myesalessfa.domain.DataResult
 import com.tinhcd.myesalessfa.domain.model.NfcRegistration
 import com.tinhcd.myesalessfa.domain.repository.NfcTagRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +61,7 @@ class NfcRegisterViewModel @Inject constructor(
     private val nfcTags: NfcTagRepository,
 ) : ViewModel() {
 
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
+    private val customerId: String = savedStateHandle.toRoute<Destination.Customer>().customerId
 
     private val _state = MutableStateFlow(NfcRegisterUiState())
     val state: StateFlow<NfcRegisterUiState> = _state.asStateFlow()

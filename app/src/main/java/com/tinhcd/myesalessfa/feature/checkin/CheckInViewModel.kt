@@ -3,6 +3,7 @@ package com.tinhcd.myesalessfa.feature.checkin
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.tinhcd.myesalessfa.R
 import com.tinhcd.myesalessfa.core.location.LocationProvider
 import com.tinhcd.myesalessfa.core.photo.PhotoStore
@@ -24,6 +25,7 @@ import com.tinhcd.myesalessfa.domain.repository.NfcTagRepository
 import com.tinhcd.myesalessfa.domain.repository.RouteRepository
 import com.tinhcd.myesalessfa.domain.usecase.EvaluateCheckInUseCase
 import com.tinhcd.myesalessfa.feature.nfc.RecentNfcTap
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -130,7 +132,7 @@ class CheckInViewModel @Inject constructor(
     private val recentNfcTap: RecentNfcTap,
 ) : ViewModel() {
 
-    private val customerId: String = checkNotNull(savedStateHandle["customerId"])
+    private val customerId: String = savedStateHandle.toRoute<Destination.CheckIn>().customerId
 
     private var policy: CheckInPolicy = CheckInPolicy.Fallback
 

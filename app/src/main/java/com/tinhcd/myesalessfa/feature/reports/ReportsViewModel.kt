@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -23,6 +24,7 @@ import com.tinhcd.myesalessfa.domain.model.TradeReport
 import com.tinhcd.myesalessfa.domain.model.TradeReportKind
 import com.tinhcd.myesalessfa.domain.model.WorkResultReport
 import com.tinhcd.myesalessfa.domain.repository.ReportRepository
+import com.tinhcd.myesalessfa.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -111,7 +113,7 @@ class ReportsViewModel @Inject constructor(
     private val repository: ReportRepository,
 ) : ViewModel() {
 
-    private val kind: ReportKind = ReportKind.fromWire(savedStateHandle["kind"])
+    private val kind: ReportKind = ReportKind.fromWire(savedStateHandle.toRoute<Destination.Report>().kind)
 
     private val _state = MutableStateFlow(ReportsUiState(kind = kind))
     val state: StateFlow<ReportsUiState> = _state.asStateFlow()
