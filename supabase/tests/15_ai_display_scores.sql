@@ -20,16 +20,20 @@ begin
     perform pg_temp.act_as_admin();
     select branch_id into v_branch from salesperson where id = v_rep;
 
-    -- An approved signup to a programme running today in the rep's branch.
+    -- An approved signup to a programme in the rep's branch. The seed's may have
+    -- ended; this test is about the scoring, not the calendar, so the programme
+    -- runs today (rolled back with the rest).
     select g.* into v_reg
     from display_registration g
     join display_program p on p.id = g.program_id
     where g.status = 'approved' and p.is_active and p.requires_registration
-      and current_date between p.from_date and p.to_date
       and (p.branch_id is null or p.branch_id = v_branch)
-    order by g.created_at
+    order by p.to_date desc, g.created_at
     limit 1;
-    perform pg_temp.check(v_reg.id is not null, 'the seed has a live approved display signup');
+    perform pg_temp.check(v_reg.id is not null, 'the seed has an approved display signup');
+    update display_program
+       set from_date = least(from_date, current_date), to_date = greatest(to_date, current_date)
+     where id = v_reg.program_id;
     select * into v_level from display_program_level where id = v_reg.level_id;
 
     -- Whatever the rep really scored today stays out of the count.
