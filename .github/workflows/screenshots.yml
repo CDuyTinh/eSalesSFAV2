@@ -5,9 +5,10 @@ name: Record screenshots
 # machine with Smart App Control on.
 #
 # Records after a deliberate change to a screen: by hand (Actions > Record
-# screenshots > Run workflow), or by itself on a push to main whose last commit
+# screenshots > Run workflow), or by itself on a push to main with a commit that
 # says [record screenshots] in its message, which also tells android.yml not to
-# compare that push against the pictures being replaced. A push also records
+# compare that push against the pictures being replaced. Only a push that changes
+# a file under the paths below starts it: an empty commit does not. A push also records
 # when no pictures exist yet. It is the one workflow allowed to write to the
 # repository: it commits the pictures, and nothing else.
 on:
@@ -46,7 +47,9 @@ jobs:
       - name: Anything to record?
         id: need
         env:
-          MESSAGE: ${{ github.event.head_commit.message }}
+          # Every commit of the push, not just the last: the request can sit in an
+          # earlier one (it did once, and the pictures were never drawn).
+          MESSAGE: ${{ join(github.event.commits.*.message, ' ') }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || ! ls app/src/screenshots/*.png > /dev/null 2>&1; then
             echo "record=true" >> "$GITHUB_OUTPUT"
